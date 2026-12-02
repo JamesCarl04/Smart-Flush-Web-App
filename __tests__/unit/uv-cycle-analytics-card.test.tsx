@@ -5,6 +5,8 @@ import '@testing-library/jest-dom';
 import { UvCycleAnalyticsCard } from '@/components/analytics/UvCycleAnalyticsCard';
 
 const mockApiFetch = jest.fn();
+const mockUseDeviceStatus = jest.fn();
+const mockOnSnapshot = jest.fn();
 
 jest.mock('@/hooks/useAuth', () => ({
   useAuth: () => ({
@@ -17,24 +19,44 @@ jest.mock('@/hooks/usePresentationMode', () => ({
   usePresentationMode: () => false,
 }));
 
+jest.mock('@/hooks/useDeviceStatus', () => ({
+  useDeviceStatus: () => mockUseDeviceStatus(),
+}));
+
 jest.mock('@/lib/api-client', () => ({
   apiFetch: (...args: unknown[]) => mockApiFetch(...args),
+}));
+
+jest.mock('@/lib/firebase', () => ({
+  db: { __mockDb: true },
+}));
+
+jest.mock('firebase/firestore', () => ({
+  collection: jest.fn(() => ({ __mockCollection: 'uvCycles' })),
+  where: jest.fn((...args: unknown[]) => ({ __where: args })),
+  orderBy: jest.fn((...args: unknown[]) => ({ __orderBy: args })),
+  limitToLast: jest.fn((n: number) => ({ __limitToLast: n })),
+  query: jest.fn((...args: unknown[]) => ({ __query: args })),
+  Timestamp: {
+    fromMillis: jest.fn((ms: number) => ({ toMillis: () => ms })),
+  },
+  onSnapshot: (...args: unknown[]) => mockOnSnapshot(...args),
 }));
 
 jest.mock('recharts', () => {
   const MockContainer = ({ children }: { children: React.ReactNode }) => (
     <div data-testid="recharts-responsive-container">{children}</div>
   );
-  const MockLineChart = ({ children }: { children: React.ReactNode }) => (
-    <div data-testid="uv-line-chart">{children}</div>
+  const MockAreaChart = ({ children }: { children: React.ReactNode }) => (
+    <svg data-testid="uv-area-chart">{children}</svg>
   );
-  const MockLine = ({ name }: { name?: string }) => (
-    <div data-testid="uv-line-series">{name}</div>
+  const MockArea = ({ name }: { name?: string }) => (
+    <g data-testid="uv-area-series">{name}</g>
   );
   return {
     ResponsiveContainer: MockContainer,
-    LineChart: MockLineChart,
-    Line: MockLine,
+    AreaChart: MockAreaChart,
+    Area: MockArea,
     XAxis: () => null,
     YAxis: () => null,
     CartesianGrid: () => null,
@@ -42,7 +64,7 @@ jest.mock('recharts', () => {
   };
 });
 
-describe('UvCycleAnalyticsCard', () => {
+describe('UvCycleAnalyticsCard (Authentic Ookla Layout)', () => {
   const sampleApiResponse = {
     success: true,
     data: {
@@ -119,44 +141,57 @@ describe('UvCycleAnalyticsCard', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockApiFetch.mockResolvedValue(sampleApiResponse);
+    mockUseDeviceStatus.mockReturnValue({
+      connected: false,
+      status: 'offline',
+      lastSeen: null,
+      staleMs: null,
+      reason: 'Offline',
+      loading: false,
+    });
+    mockOnSnapshot.mockImplementation(() => jest.fn());
   });
 
-  it('renders the Line Graph, 4 period summary totals, and verified HH:mm:ss log table without biased 100% donut copy', async () => {
+  it('renders the unified Ookla hero stage, horseshoe speedometer, smooth wave graph, open 3-column breakdown, and history list', async () => {
     render(<UvCycleAnalyticsCard />);
 
     await waitFor(() => {
-      expect(screen.getByTestId('uv-line-chart')).toBeInTheDocument();
+      expect(screen.getByTestId('uv-area-chart')).toBeInTheDocument();
     });
 
-    expect(screen.getByText('UV Sanitization Cycle Activity')).toBeInTheDocument();
+    expect(screen.getByText('UV Cleaning Activity')).toBeInTheDocument();
+    expect(screen.getByTestId('uv-speedometer-gauge')).toBeInTheDocument();
+    expect(screen.getByTestId('uv-gauge-value')).toHaveTextContent('5.0');
+    expect(screen.getByTestId('uv-gauge-status')).toHaveTextContent(
+      'Uninterrupted',
+    );
+    expect(screen.queryByTestId('uv-live-mode-badge')).not.toBeInTheDocument();
+
+    // No biased success-rate donut or technical jargon
     expect(screen.queryByText(/SUCCESS RATE/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/Live 5s sync/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/Local log cache/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Relative Effectivity/i)).not.toBeInTheDocument();
 
     expect(screen.getAllByText('37').length).toBeGreaterThanOrEqual(2);
     expect(screen.getAllByText('61').length).toBeGreaterThanOrEqual(3);
-    expect(screen.getByText(/Total Duration:\s*3m 5s \(185s\)/i)).toBeInTheDocument();
-    expect(screen.getByText('3m 5s')).toBeInTheDocument();
-    expect(screen.getAllByText('5m 5s').length).toBe(3);
-    expect(screen.getByText(/Avg Duration:\s*5\.0s/i)).toBeInTheDocument();
+    expect(screen.getByText('3m 5s (185s)')).toBeInTheDocument();
     expect(screen.getByTestId('uv-relative-effectivity')).toHaveTextContent(
-      /Relative Effectivity:\s*N\/A \(0 interrupted\)/i,
+      /Interrupted Strength:\s*None interrupted/i,
     );
 
-    // Verified raw log row with exact HH:mm:ss timestamp and 5s duration
+    expect(screen.getByText('Period Breakdown')).toBeInTheDocument();
+    expect(screen.getByText('UV Cleaning History')).toBeInTheDocument();
     expect(screen.getByText('18:59:10')).toBeInTheDocument();
-    expect(screen.getByText('5s')).toBeInTheDocument();
     expect(screen.getByText('toilet-01')).toBeInTheDocument();
   });
 
-  it('re-fetches with matching query params when switching to Exact (HH:mm:ss) and Week/Month/Year tabs', async () => {
+  it('re-fetches with matching query params when switching to Exact Time and Week/Month/Year tabs', async () => {
     render(<UvCycleAnalyticsCard />);
 
     await waitFor(() => {
       expect(mockApiFetch).toHaveBeenCalled();
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Exact (HH:mm:ss)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Exact Time' }));
     await waitFor(() => {
       expect(mockApiFetch).toHaveBeenCalledWith(
         expect.stringContaining('granularity=second'),

@@ -164,6 +164,13 @@ service cloud.firestore {
       }
     }
 
+    // Read-only live UV sanitization stream for authenticated admins/supervisors.
+    // All writes come exclusively from the server/MQTT listener via Admin SDK.
+    match /uvCycles/{cycleId} {
+      allow read: if isSupervisor();
+      allow write: if false;
+    }
+
     // Anonymous issue-report intake is server-only. Administrator moderation
     // also goes through authenticated Admin SDK endpoints, never direct clients.
     match /issueReports/{reportId} {

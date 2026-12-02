@@ -7,7 +7,11 @@ const inFlightGetRequests = new Map<string, Promise<unknown>>();
 const recentGetCache = new Map<string, { value: unknown; expiresAtMs: number }>();
 
 function isTestEnv(): boolean {
-  return process.env.NODE_ENV === 'test';
+  if (typeof process === 'undefined') {
+    return false;
+  }
+  const env: Record<string, string | undefined> = process.env;
+  return env['NODE_ENV'] === 'test';
 }
 
 function getCacheKey(user: User, path: string): string {
@@ -26,7 +30,9 @@ function clearUserGetCache(uid: string): void {
 /**
  * Authenticated fetch helper.
  * Automatically attaches the current user's ID token as a Bearer header.
- * Coalesces concurrent/recent identical GET requests per user outside test mode.
+ * Coalesces concurrent/recent identical GET requests per user outside test mode,
+ * while bypassing the short-lived response cache when `cache: 'no-store'` or
+ * `cache: 'reload'` is requested.
  * Returns the parsed JSON body, or throws on non-2xx responses.
  */
 export async function apiFetch<T = unknown>(
@@ -35,19 +41,26 @@ export async function apiFetch<T = unknown>(
   options?: RequestInit,
 ): Promise<T> {
   const method = options?.method?.toUpperCase() ?? 'GET';
+  const bypassRecentCache =
+    options?.cache === 'no-store' || options?.cache === 'reload';
   const useCoalescing = method === 'GET' && !isTestEnv();
+  const useRecentCache = useCoalescing && !bypassRecentCache;
   const key = getCacheKey(user, path);
 
   if (method !== 'GET') {
     clearUserGetCache(user.uid);
+  } else if (bypassRecentCache) {
+    recentGetCache.delete(key);
   }
 
-  if (useCoalescing) {
+  if (useRecentCache) {
     const cached = recentGetCache.get(key);
     if (cached && Date.now() < cached.expiresAtMs) {
       return cached.value as T;
     }
+  }
 
+  if (useCoalescing) {
     const inFlight = inFlightGetRequests.get(key);
     if (inFlight) {
       return inFlight as Promise<T>;
@@ -94,7 +107,7 @@ export async function apiFetch<T = unknown>(
     }
 
     const parsed = (await res.json()) as T;
-    if (useCoalescing) {
+    if (useRecentCache) {
       recentGetCache.set(key, {
         value: parsed,
         expiresAtMs: Date.now() + GET_COALESCE_TTL_MS,
