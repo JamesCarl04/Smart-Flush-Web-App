@@ -3,15 +3,15 @@
 > **Autonomous Restroom Intelligence, Real-Time Sensor Telemetry & Closed-Loop Workforce Dispatch**  
 > *St. Dominic College of Asia (SDCA) Annex Campus Edition • 22 Facilities • 96 Stalls • 4 Floors*
 
-[![Version](https://img.shields.io/badge/Version-v1.61.0%20(Build%20158)-crimson.svg)](#-local-installation--development-setup)
-[![Next.js](https://img.shields.io/badge/Next.js-16.1%20(Turbopack)-black.svg?logo=next.js)](https://nextjs.org/)
+[![Version](https://img.shields.io/badge/Version-v1.61.0-crimson.svg)](#-local-installation--development-setup)
+[![Next.js](https://img.shields.io/badge/Next.js-16.4%20(Turbopack)-black.svg?logo=next.js)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/React-18.3-blue.svg?logo=react)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.0-3178C6.svg?logo=typescript)](https://www.typescriptlang.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6.svg?logo=typescript)](https://www.typescriptlang.org/)
 [![Tailwind CSS](https://img.shields.io/badge/TailwindCSS-3.4-38B2AC.svg?logo=tailwind-css)](https://tailwindcss.com/)
 [![DaisyUI](https://img.shields.io/badge/DaisyUI-4.12-5A0EF8.svg?logo=daisyui)](https://daisyui.com/)
-[![Firebase](https://img.shields.io/badge/Firebase%20Admin-v13.7-orange.svg?logo=firebase)](https://firebase.google.com/)
+[![Firebase](https://img.shields.io/badge/Firebase%20Admin-v13.10-orange.svg?logo=firebase)](https://firebase.google.com/)
 [![MQTT](https://img.shields.io/badge/MQTT-HiveMQ%20Cloud%20TLS-red.svg?logo=mqtt)](https://www.hivemq.com/)
-[![Jest Tests](https://img.shields.io/badge/Jest%20Tests-503%2F503%20Passing%20(53%20Suites)-brightgreen.svg?logo=jest)](https://jestjs.io/)
+[![Jest Tests](https://img.shields.io/badge/Jest%20Tests-581%2F581%20Passing%20(59%20Suites)-brightgreen.svg?logo=jest)](https://jestjs.io/)
 [![WCAG](https://img.shields.io/badge/WCAG-2.2%20Level%20AA-green.svg)](https://www.w3.org/WAI/standards-guidelines/wcag/)
 
 ---
@@ -27,17 +27,18 @@ Whether you are a **campus administrator**, a **facility supervisor**, a **custo
 ## 📌 Table of Contents
 
 1. [Platform Overview & Executive Summary](#-platform-overview--executive-summary)
-2. [Master Campus Facility Directory (22 Restrooms & 96 Stalls)](#-master-campus-facility-directory-22-restrooms--96-stalls)
-3. [End-to-End System Architecture](#-end-to-end-system-architecture)
-4. [Hardware & Microcontroller Specification (ESP32)](#-hardware--microcontroller-specification-esp32)
+2. [Documentation & User Manuals](#-documentation--user-manuals)
+3. [Master Campus Facility Directory (22 Restrooms & 96 Stalls)](#-master-campus-facility-directory-22-restrooms--96-stalls)
+4. [End-to-End System Architecture](#-end-to-end-system-architecture)
+5. [Hardware & Microcontroller Specification (ESP32)](#-hardware--microcontroller-specification-esp32)
    - [GPIO Pinout Mapping Table](#gpio-pinout-mapping-table)
    - [Electrical Schematics & Power Isolation](#electrical-schematics--power-isolation)
    - [7-State Finite State Machine (FSM)](#7-state-finite-state-machine-fsm)
-5. [MQTT Protocol & Telemetry Schema](#-mqtt-protocol--telemetry-schema)
+6. [MQTT Protocol & Telemetry Schema](#-mqtt-protocol--telemetry-schema)
    - [Sensor Telemetry Topics](#sensor-telemetry-topics)
    - [Operational Event Topics](#operational-event-topics)
    - [Remote Actuation Command Topics](#remote-actuation-command-topics)
-6. [Complete Web Application Pages Guide](#-complete-web-application-pages-guide)
+7. [Complete Web Application Pages Guide](#-complete-web-application-pages-guide)
    - [1. Public Institutional Landing (`/`)](#1-public-institutional-landing-)
    - [2. Public QR Stall Incident Reporting (`/report/[deviceId]`)](#2-public-qr-stall-incident-reporting-reportdeviceid)
    - [3. Staff & Administrative Portal (`/portal-admin/*`)](#3-staff--administrative-portal-portal-admin)
@@ -50,24 +51,28 @@ Whether you are a **campus administrator**, a **facility supervisor**, a **custo
    - [10. Multi-Format Compliance & Export Engine (`/reports`)](#10-multi-format-compliance--export-engine-reports)
    - [11. User Profile & Preferences (`/profile`)](#11-user-profile--preferences-profile)
    - [12. Institutional Staff Management & Provisioning (`/staff`)](#12-institutional-staff-management--provisioning-staff)
-7. [Core Platform Features Deep Dive](#-core-platform-features-deep-dive)
-   - [Autonomous Touchless Operation](#1-autonomous-touchless-sanitation)
-   - [Continuous Ingestion & Watchdog Monitor](#2-continuous-telemetry-ingestion--watchdog-monitor)
-   - [Closed-Loop Supervisor QA Workflow & Direct Accountability Lock](#3-closed-loop-supervisor-qa-audit-workflow--direct-accountability-lock)
-   - [Automated Dispatch & Leak Anomaly Engine](#4-automated-dispatch--leak-anomaly-engine)
-   - [Campus Batch QR Generator & Printable Sheets](#5-campus-batch-qr-generator--printable-sheets)
-   - [Double-Action Safety Locks (Poka-Yoke)](#6-double-action-actuator-safety-locks-poka-yoke)
-   - [Institutional Staff Provisioning & Lifecycle Security](#7-institutional-staff-provisioning--lifecycle-security)
-   - [60s Presence Heartbeat & 2-Minute TTL Watchdog Engine](#8-60s-presence-heartbeat--2-minute-ttl-watchdog-engine)
-8. [Role-Based Access Control (RBAC) & Security Architecture](#-role-based-access-control-rbac--security-architecture)
-9. [Comprehensive REST API Reference (52 Endpoints)](#-comprehensive-rest-api-reference-52-endpoints)
-10. [Design System & Accessibility (WCAG 2.2 AA)](#-design-system--accessibility-wcag-22-aa)
-11. [Local Installation & Development Setup](#-local-installation--development-setup)
-12. [Production Deployment Architecture (Vercel + Railway)](#-production-deployment-architecture-vercel--railway)
-13. [Testing, Diagnostics & Code Quality](#-testing-diagnostics--code-quality)
-14. [Hardware & Windows Troubleshooting Guide](#-hardware--windows-troubleshooting-guide)
-15. [Repository Directory & File Map](#-repository-directory--file-map)
-16. [License & Attribution](#-license--attribution)
+8. [Core Platform Features Deep Dive](#-core-platform-features-deep-dive)
+   - [1. Autonomous Touchless Sanitation](#1-autonomous-touchless-sanitation)
+   - [2. Continuous Telemetry Ingestion, Watchdog & MQTT Hardening](#2-continuous-telemetry-ingestion-watchdog--mqtt-hardening)
+   - [3. Closed-Loop Supervisor QA Audit Workflow & Direct Accountability Lock](#3-closed-loop-supervisor-qa-audit-workflow--direct-accountability-lock)
+   - [4. Automated Dispatch, Leak Anomaly & Unassigned Task Sweeper](#4-automated-dispatch-leak-anomaly--unassigned-task-sweeper)
+   - [5. Campus Batch QR Generator & Printable Sheets](#5-campus-batch-qr-generator--printable-sheets)
+   - [6. Double-Action Actuator Safety Locks (Poka-Yoke)](#6-double-action-actuator-safety-locks-poka-yoke)
+   - [7. Institutional Staff Provisioning & Lifecycle Security](#7-institutional-staff-provisioning--lifecycle-security)
+   - [8. 60s Presence Heartbeat & 2-Minute TTL Watchdog Engine](#8-60s-presence-heartbeat--2-minute-ttl-watchdog-engine)
+   - [9. Statistical Predictive Maintenance & RUL Forecasting](#9-statistical-predictive-maintenance--rul-forecasting)
+   - [10. Log-Backed UV Sanitization Analytics & ISO/IEC 17025 PDF Lab Reports](#10-log-backed-uv-sanitization-analytics--isoiec-17025-pdf-lab-reports)
+   - [11. PHT Minute-Level System Reliability & Active-Hardware SLA Tracking](#11-pht-minute-level-system-reliability--active-hardware-sla-tracking)
+   - [12. Firestore Quota Circuit Breaker & Multi-Tier Runtime Caching](#12-firestore-quota-circuit-breaker--multi-tier-runtime-caching)
+9. [Role-Based Access Control (RBAC) & Security Architecture](#-role-based-access-control-rbac--security-architecture)
+10. [Comprehensive REST API Reference (66 Endpoints)](#-comprehensive-rest-api-reference-66-endpoints)
+11. [Design System & Accessibility (WCAG 2.2 AA)](#-design-system--accessibility-wcag-22-aa)
+12. [Local Installation & Development Setup](#-local-installation--development-setup)
+13. [Production Deployment Architecture (Vercel + Railway)](#-production-deployment-architecture-vercel--railway)
+14. [Testing, Diagnostics & Code Quality](#-testing-diagnostics--code-quality)
+15. [Hardware & Windows Troubleshooting Guide](#-hardware--windows-troubleshooting-guide)
+16. [Repository Directory & File Map](#-repository-directory--file-map)
+17. [License & Attribution](#-license--attribution)
 
 ---
 
@@ -88,6 +93,20 @@ flowchart LR
 * **Significant Water Conservation**: Hall-effect flow sensors meter exact consumption per cycle, instantly flagging continuous leaks ($>0.5\text{ L/min}$ for $>45\text{s}$) to avoid plumbing waste.
 * **Guaranteed Custodial Accountability**: Work orders require digital checklists, timestamps, and camera photo proof before entering the supervisor's QA inspection queue.
 * **Student & Faculty Empowerment**: Anyone on campus can scan a stall's QR code on their smartphone to submit a verified issue report with live photo evidence in seconds without creating an account.
+
+---
+
+## 📚 Documentation & User Manuals
+
+Complete operational manuals (in both Markdown and print-ready PDF formats) and deployment checklists are maintained in [`docs/`](docs/):
+
+| Document | Audience & Scope | Formats |
+| :--- | :--- | :--- |
+| **Smart-Flush Web Application User Manual** | Facility Administrators (`admin`, `Klir Admin Web v1.61.0`) — portal workflows, analytics, UV lab reports, staff provisioning, and moderation | [Markdown](docs/web-app-user-manual.md) · [PDF](docs/web-app-user-manual.pdf) |
+| **Klir Mobile Application User Manual** (`SF-MAN-MOB-002`) | Maintenance Technicians & Field Supervisors (`Klir Mobile v1.24.4`, `com.james.klir`) — SOPs, checklists, photo proof, and QA triage | [Markdown](docs/mobile-app-user-manual.md) · [PDF](docs/mobile-app-user-manual.pdf) |
+| **System Architecture, End-to-End Flow & Implementation Overview** | Executives, Facility Managers & Non-Technical Reviewers — plain-language walkthrough of pilot hardware (`toilet-01`), cloud relay, and campus QR rollout | [Markdown](docs/system-flow-overview.md) · [PDF](docs/system-flow-overview.pdf) |
+| **Sensor Automation Deployment Checklist** | DevOps & Hardware Engineers — Firebase rules/indexes, Vercel/Railway environment alignment, and automation verification | [Markdown](docs/automation-deployment-checklist.md) |
+| **Public Issue Reporting Deployment Guide** | Security & Infrastructure Engineers — trusted proxy IP header (`x-vercel-forwarded-for`), 6 MiB payload caps, and cron secret hardening | [Markdown](docs/public-issue-reporting-deployment.md) |
 
 ---
 
@@ -125,7 +144,7 @@ The SDCA Annex Building campus directory accounts for **22 physical restroom roo
 
 ## 🛠️ End-to-End System Architecture
 
-Klir avoids serverless timeout traps by deploying a decoupled three-tier architecture:
+Klir avoids serverless timeout traps by deploying a decoupled three-tier architecture reinforced with multi-tier runtime caching and a Firestore quota circuit breaker:
 
 ```mermaid
 flowchart TB
@@ -139,37 +158,42 @@ flowchart TB
     end
 
     subgraph IngestionBridge["⚙️ 24/7 Ingestion Worker (Railway)"]
-        Worker["⚡ mqtt-listener Service\n• Persistent Node.js Worker\n• Heartbeat Watchdog\n• Sensor Batch Writer\n• Rule Threshold Evaluator\n• FCM Notification Dispatcher"]
+        Worker["⚡ mqtt-listener Service\n• Persistent Node.js Worker (Retained-Packet Guard)\n• Heartbeat Watchdog & Sensor Batch Writer\n• Rule Threshold Evaluator & Recovery Loop\n• PHT Minute-Level Uptime SLA Tracker\n• Unassigned Task Sweeper & Quota Backoff\n• FCM Notification Dispatcher"]
     end
 
     subgraph FirebaseCloud["🔥 Google Firebase Cloud Services"]
-        Firestore[("🗄️ Cloud Firestore\n• devices\n• sensorReadings\n• tasks\n• alerts\n• automationRules\n• publicIssueReports\n• maintenanceNotes")]
+        Firestore[("🗄️ Cloud Firestore\n• devices & maintenanceCounters/current\n• sensorReadings, flushEvents, lidEvents\n• uvCycles & uvCyclesDaily (PHT Rollups)\n• deviceUptimeDaily (PHT Minute SLA)\n• tasks, alerts, automationRules\n• issueReports, maintenanceNotes\n• users, auditLogs, reports")]
         Auth["🔐 Firebase Auth\n• Custom Claims RBAC\n• JWT Token Issuance"]
         Storage["📦 Firebase Storage\n• Issue Photo Evidence\n• Task Completion Proof"]
         FCM["📲 Firebase Cloud Messaging\n• Custodial Push Notifications"]
     end
 
     subgraph Frontends["💻 Client Application Interfaces"]
-        WebApp["🖥️ Next.js 16 Web Dashboard\n(Operations, QA Triage, Analytics, PDF Exports)"]
-        MobileApp["📱 Custodial Mobile PWA\n(Task Checklist, Photo Proof Upload)"]
+        WebApp["🖥️ Next.js 16 Web Dashboard\n(Operations, Analytics, Quota Cache, Server PDF 1.4)"]
+        MobileApp["📱 Custodial Mobile App\n(Task Checklist, Photo Proof Upload, QA Hub)"]
         PublicScan["🤳 Public Mobile Web Browser\n(/report/[deviceId] - Zero Login Reporting)"]
     end
 
     ESP32 -->|MQTTS Telemetry & Events| HiveMQ
     HiveMQ -->|Subscribe toilet/#| Worker
-    Worker -->|Batch Ingest Readings| Firestore
-    Worker -->|Trigger Automated Work Orders| Firestore
+    Worker -->|Batch Ingest & PHT Rollups| Firestore
+    Worker -->|Trigger & Sweep Work Orders| Firestore
     Worker -->|Send Push Notification| FCM
     FCM -->|Push Alert| MobileApp
-    WebApp -->|Live Firestore Snapshot Streaming| Firestore
+    WebApp -->|Cached API & Live Telemetry| Firestore
     WebApp -->|Publish Actuator Commands| HiveMQ
     HiveMQ -->|Deliver Actuation| ESP32
     QRStickers -.->|Scanned by Smartphone| PublicScan
-    PublicScan -->|Submit Report & Photo| Firestore
-    PublicScan -->|Upload Evidence| Storage
+    PublicScan -->|Submit Report via API| WebApp
+    WebApp -->|Server-Validated Evidence Upload| Storage
     WebApp -->|Review Reports & Tasks| Firestore
     MobileApp -->|Acknowledge / Submit Proof| Firestore
 ```
+
+### Key Architectural Resilience Services
+* **Minute-Level PHT Uptime Tracker (`mqtt-listener/src/uptime-tracker.ts`)**: Aggregates 1-minute PHT (`UTC+8`) SLA ticks into `deviceUptimeDaily` exclusively for active hardware units (`lastSeen !== null`), ignoring broker-retained MQTT packets in `mqtt-client.ts` and mirroring state locally for quota resilience.
+* **Unassigned Task Sweeper (`mqtt-listener/src/unassigned-task-sweeper.ts`)**: Periodically retries unassigned automated work orders via Firestore transactions (default 120s sweep interval, 60s per-task retry window, 120s quota backoff) so tasks dispatch cleanly as soon as an active technician becomes available.
+* **Quota Circuit Breaker & Multi-Tier Caching (`lib/local-runtime-cache.ts`, `lib/auth-helpers.ts`, `lib/api-client.ts`)**: Protects web routes, authentication checks, and analytics endpoints during Firestore quota exhaustion via a 60-second global circuit breaker, 250-entry TTL/stale response cache (`degraded: true`), 5-minute user profile cache, and 8-second client GET coalescing.
 
 ---
 
@@ -315,75 +339,96 @@ flowchart TD
 * **Target Audience**: Students, faculty, and campus visitors who scan a physical stall QR code sticker.
 * **Purpose**: Provides a zero-login, frictionless reporting interface to report restroom issues directly from any smartphone browser.
 * **Key Features**:
-  * **Categorized Issue Selector**: Fast 1-tap selection for Common Faults:
+  * **Categorized Issue Selector**: Fast 1-tap selection tailored to stall vs. common-area variants:
     * `lid_malfunction` (Lid Malfunction)
     * `no_water` (No Water / Supply Dry)
     * `continuous_leak` (Continuous Plumbing Leak)
-    * `uv_light_failure` (UV-C Light Failure)
+    * `uv_light_failure` (UV-C Light Failure — surfaced specifically for the hardware-equipped `toilet-01` prototype unit)
     * `blockage_or_dirty` (Blockage or Unsanitary)
     * `physical_damage` (Physical Fixture Damage)
     * `other` (Other Facility Concern)
-  * **Live In-Browser Camera Capture**: Users can snap a real-time photo of the issue directly with their camera (prevents uploading arbitrary fake gallery photos).
+  * **Live In-Browser Camera Capture**: Users can snap a real-time photo (up to 5 MiB within a 6 MiB pre-parse request ceiling) directly with their camera to prevent arbitrary gallery spoofing.
   * **Anti-Spam Deduplication Lock**: When a report is pending for a stall, subsequent scans inform the user: *"Maintenance is already scheduled for this stall"* with real-time status updates.
-  * **Client IP & Browser Fingerprinting**: Protects the API against automated abuse.
+  * **Trusted Proxy IP & HMAC Fingerprinting**: Extracts client IP exclusively from a single configured proxy-owned header (`PUBLIC_REPORT_TRUSTED_IP_HEADER`, defaulting to `x-vercel-forwarded-for`) and hashes it via HMAC (`PUBLIC_REPORT_FINGERPRINT_SECRET`) to thwart abuse without storing raw IPs.
+  * **Non-Production Presentation Demo Mode (`?demo=1`)**: When `NODE_ENV !== 'production'`, appending `?demo=1` (`app/report/[deviceId]/page.tsx` and `PublicIssueReportForm.tsx`) renders a synthetic `PublicReportingDevice` (`id`, `name`, `location`, `building`, `floor`) and returns a local mock receipt (`KLIR-4F-0842`) without writing to Firestore or Cloud Storage.
 
 ---
 
 ### 3. Staff & Administrative Portal (`/portal-admin/*`)
 * **URL Routes**:
-  * `/portal-admin/login`: Secure administrator login with password strength enforcement, brute-force rate limiting, and `@sdca.edu.ph` institutional identity authentication. Field staff (`supervisor`, `maintenance`, `technician`) attempting to log into the web portal are automatically denied entry with an explicit security notice directing them to the Klir Mobile App.
+  * `/portal-admin/login`: Secure administrator login with forced `getIdToken(true)` token refresh on sign-in (picking up newly synced custom claims immediately), brute-force rate limiting, and `@sdca.edu.ph` institutional identity authentication. Normalizes invalid credentials to a generic `"Invalid email or password"` error (preventing user enumeration), distinguishes missing-role verification errors (`Unable to verify administrator role...`) from non-admin rejection (`Access denied...`), and directs field staff (`supervisor`, `maintenance`, `technician`) to the Klir Mobile App.
   * `/portal-admin/register`: **Decommissioned Public Self-Registration** — In strict adherence to institutional security governance, public self-registration is disabled. This route renders an accessible Institutional Security Notice informing visitors that employee accounts are provisioned exclusively by Campus Administration, with a direct CTA returning to the login gate.
   * `/portal-admin/forgot-password`: Self-service password reset email request.
-  * `/portal-admin/reset-password`: Secure password confirmation with token validation.
+  * `/portal-admin/reset-password`: Secure password confirmation with token validation, rate limiting (10 attempts / 15 min), and HIBP breach screening for passwords $\ge 12$ characters.
 * **Target Audience**: Campus Administrators (`role: admin` exclusively). Field supervisors and technicians execute daily operations exclusively on Klir Mobile.
 * **Security Controls**:
   * Passwords checked against **Have I Been Pwned (HIBP)** database ($>600\text{M}$ breached passwords blocked).
   * Rate-limited endpoints (10 attempts per 15 minutes).
-  * Persistent sessions via Firebase Auth with authoritative role inspection (`/api/auth/me`).
-  * Authoritative `DashboardLayout` role gate that instantly terminates and revokes non-admin sessions (`error=admin-only`).
+  * Persistent sessions via Firebase Auth with authoritative role inspection (`/api/auth/me`) and `{ role }` custom claim synchronization across `/api/staff` and CLI provisioning scripts (`scripts/set-admin.mjs`, `scripts/create-maintenance-accounts.mjs`).
+  * Authoritative `DashboardLayout` (`app/(dashboard)/layout.tsx`) defense-readiness guards: terminates and revokes non-admin sessions (`error=admin-only`), guards sign-out callbacks safely (`() => void handleLogout()` with string type validation), counts `pending`, `unassigned`, `assigned`, and `reassignment_needed` tasks in the sidebar badge, and polls pending issue reports every 60s (paused automatically when the tab is hidden).
   * Endpoint `/api/auth/register` locked down with `verifyAuthToken` and `requireAdmin` checks with atomic compensation rollback.
 
 ---
 
 ### 4. Operations Command Center (`/dashboard`)
 * **URL Route**: `/dashboard`
-* **Target Audience**: Campus facility administrators and lead supervisors.
-* **Purpose**: Real-time operations cockpit displaying live hardware state, telemetry, actuator controls, and custodial queues.
+* **Target Audience**: Campus Administrators (`admin` role only).
+* **Purpose**: Real-time operations cockpit displaying priority alert callouts, live hardware telemetry, chronological activity feeds, and manual actuator overrides.
 * **Key Components**:
-  * **Stat Cards (`StatCards.tsx`)**: High-impact KPI widgets displaying:
-    * Total Campus Flushes (Today & Cumulative)
-    * Water Conserved (Liters saved vs traditional flush fixtures)
-    * Completed UV-C Disinfection Cycles
-    * Active Hardware Online / Offline Link Health
-  * **Searchable Restroom Combobox (`ToiletUnitSelect.tsx`)**: Floor-grouped fuzzy combobox allowing instantaneous switching between all 22 campus restrooms and 96 stalls.
+  * **Priority Alert Callout**: Dynamic top-of-page banner triggered whenever unresolved `critical` or `high` alerts exist (`hooks/useAlerts.ts`), surfacing the top incident and linking directly to `/alerts` for triage.
+  * **Live Hardware Telemetry Cards (`StatCards.tsx`)**: Real-time hardware indicators backed by `lib/sensor-freshness.ts` (`isFreshSensorReadingTimestamp`) and `lib/device-constants.ts` (`SENSOR_EVENT_FRESHNESS_MS = 15_000`, `ACTIVE_WATERFLOW_THRESHOLD = 0.05`, `DEVICE_HEARTBEAT_TIMEOUT_MS = 90_000`) so transient flow/UV events auto-expire after 15 seconds and polling pauses automatically when the browser tab is hidden (`hooks/useSensorData.ts`, `hooks/useSystemState.ts`):
+    * **System Mode**: Live operational state (`Standby`, `Lid Open`, `Flushing`, `UV Sanitizing`, or `Offline`).
+    * **Ultrasonic Distance**: Real-time HC-SR04 proximity reading (`cm`).
+    * **Water Flow Rate**: Active YF-S201 flow sensor telemetry (`L/min`).
+    * **Device Connectivity**: Live ESP32 link health and heartbeat freshness status.
+  * **Live Activity Feed (`ActivityFeed.tsx`)**: Chronological event stream of sensor triggers, actuator events, and maintenance acknowledgments.
   * **Hardware Actuator Remote Control (`ControlPanel.tsx`)**:
     * Manual Flush solenoid valve trigger (`ON` / `OFF`)
     * Manual UV-C germicidal cycle start/abort
     * Motorized Lid Open / Close toggle
     * Hardware Watchdog Controller Reboot
     * **Poka-Yoke Double-Action Safety Modals**: Requires explicit slide-to-confirm and ultrasonic occupancy interlocks.
-  * **Supervisor QA Audit Inspection Log**: Real-time table displaying finished technician tasks with photo proof, complete with 1-click **Approve** or **Flag for Recheck** actions.
-  * **Live Activity Feed (`ActivityFeed.tsx`)**: Chronological event stream of sensor triggers, actuator events, and maintenance acknowledgments.
 
 ---
 
 ### 5. Telemetry & Facility Intelligence Analytics (`/analytics`)
 * **URL Route**: `/analytics`
-* **Target Audience**: Facilities managers, sustainability directors, and executive leadership.
-* **Purpose**: Deep analytical exploration of restroom traffic, water usage, and sanitation compliance.
-* **Key Visualizations**:
-  * **Interactive Date Filtering**: 1-click presets (`Today`, `Last 7 Days`, `Last 30 Days`) plus custom calendar range selection.
-  * **Water Usage & Consumption Area Charts**: Hourly and daily water volume curves with leak baseline references.
-  * **Peak Traffic Heatmap & Hourly Flush Curve**: Pinpoints exact campus peak hours to optimize custodial shift scheduling.
-  * **Floor-by-Floor Flush Distribution Bar Chart**: Compares 1F Canteen & Faculty vs 2F, 3F, and 4F wings to detect heavily utilized restrooms.
-  * **Sustainability Impact Metrics**: Real-time computation of cubic meters of water saved and institutional utility bill reduction.
-  * **Philippine Standard Time (PHT, UTC+8) Telemetry Bucketing**: Hourly and daily flush volume aggregation queries explicitly bucket timestamps in Philippine Standard Time (PHT, UTC+8), ensuring metrics align precisely with local campus operating hours and avoiding UTC day-boundary reporting discrepancies.
+* **Target Audience**: Facility administrators, sustainability leads, and institutional reviewers.
+* **Purpose**: Deep PHT-aligned operational analytics spanning active-hardware SLA reliability, prototype predictive maintenance & RUL forecasting, daily/hourly flush & water telemetry, and log-backed UV sanitization auditing.
+* **Interactive PHT (UTC+8) Date Filtering**:
+  * Segmented control providing **5 Philippine Standard Time (PHT, UTC+8) presets**: `Today`, `7 Days` (default), `30 Days`, `90 Days`, and `This Year` (YTD from Jan 1 PHT), synced to URL query parameters (`?from=YYYY-MM-DD&to=YYYY-MM-DD`, which also accepts custom ISO date ranges up to 366 days).
+* **Page Layout & Visualizations (Top to Bottom)**:
+  1. **5-Card Summary KPI Ribbon**:
+     * `Total Flushes`
+     * `Water Used` (`L`)
+     * `UV Cycles Logged` (raw logged count alongside `completed` / `interrupted` breakdown)
+     * `Avg Flushes/Day` (full window-day average with active-day secondary readout)
+     * `System Reliability` (tracked availability % or active telemetry days + live online snapshot %)
+  2. **System Uptime & Availability (`components/analytics/SystemReliabilityCard.tsx`)** — placed directly below the KPI ribbon:
+     * Live online badge, 4-metric strip (`Tracked Availability` / `Active Days`, `Total Online Time`, `Recorded Downtime`, `Monitored Coverage`), Recharts `LineChart` (`0–100%`) plotted against a `99.5% SLA Target` reference line, `Reliability Summary` box, and collapsible `Daily Uptime Log` table (`Date (PHT)`, `Status`, `Online`, `Downtime`, `Tracked`, `Availability`).
+     * Scoped strictly to active hardware (`lastSeen !== null`, excluding room QR placeholders) in PHT (`UTC+8`). Distinguishes `Tracked SLA` (solid dot), `Activity Logged` (hollow dot — telemetry recorded without minute logs), and `Not Monitored` (line gap, `uptimePercent: null`, excluded from outage rates rather than fabricating `100%` uptime or `0%` outages).
+  3. **Equipment Health & Maintenance Forecast (`PredictiveMaintenanceSection`, backed by `lib/predictive-maintenance.ts`)**:
+     * **Prototype Hardware Scope**: Scoped to the single prototype hardware unit (`Unit: toilet-01`) using a plain-language **Design Threes** layout (`useAnalytics` requests `includeCampusRisk=false`; optional 22-room campus MTBI risk remains available on the backend API).
+     * **3-Metric Summary Triad**: `Overall Equipment Health` (`0–100%` index), `Next Part Due for Service` (shortest RUL days + projected date, or `--` / `Awaiting usage data`), and `Next 7 Days Forecast` (expected flushes + liters).
+     * **Equipment Lifespan & Wear (Sensor-Backed RUL Only)**: Tracks strictly the 2 sensor-backed components — **Water Flow Meter** (`YF-S201 Flow Sensor`, rated `500 L`) and **Water Flush Pump** (`Submersible Flush Pump`, rated `1,000 flushes`), intentionally excluding open-loop actuators (UV lamp, lid servo, relay). Status tiers: `Within Limit` (`healthy`), `Monitor` (`watch`, $\ge 45\%$ wear or $\le 45\text{d}$), `Needs Check` (`warning`, $\ge 70\%$ or $\le 21\text{d}$), `Action Needed` (`critical`, $\ge 90\%$ or $\le 7\text{d}$). **Honest Zero-Window RUL Handling**: when window usage is `0`, `dailyBurnRate = 0` and `estimatedDaysRemaining` / `predictedServiceDate` remain `null` (`—`) with zero fabricated fallback burn rates. Includes 1-click **Schedule Maintenance** dispatch.
+     * **Pump & Sensor Performance Check (Telemetry Drift)**: Two diagnostic cards — **Water Pump Flow Speed** (`L/s` split-half baseline vs. recent rate; reactive alert threshold `< 0.80 L`/flush) and **User Detection Sensor Reliability** (`%` HC-SR04 valid echo rate vs. `99%` baseline and consecutive failures out of `10`), displaying `Normal`, `Current`, `Change`, sample count, and 1-click **Schedule Checkup** dispatch.
+     * **Next 7 Days Usage Forecast**: Dual-axis Recharts `ComposedChart` (Expected Flushes bars + Expected Water dashed line) powered by Ordinary Least Squares (OLS) linear regression ($\hat{y} = m \cdot x + b$), daily trend slope indicator, 3-metric takeaway triad (`Daily Average`, `Projected Peak`, `Est. Water / Flush` compared against a `6.0 L` standard toilet baseline), and a `What This Forecast Means` panel detailing `Trend Formula`, `Trend Accuracy (R²)`, `Typical Margin` (`±RMSE flushes/day`), plain-English narrative, and confidence label.
+     * **Proactive Task Auto-Assignment**: Clicking **Schedule Maintenance** or **Schedule Checkup** invokes `POST /api/tasks` with `autoAssign: true` (`triggerType: 'maintenance'` or `'sensor_fault'`), automatically assigning an available technician by lowest workload and then alphabetically (`selectAvailableTechnicianAlphabetically` in `lib/task-assignment.ts`), or queuing unassigned when all technicians are busy.
+  4. **Core Telemetry Charts Grid**:
+     * `Flush Count per Day` (Recharts `AreaChart`, zero-filled PHT calendar days).
+     * `Water Usage per Day` (Recharts `BarChart`, liters/day).
+     * `Hourly Activity Distribution` (full-width 24-hour PHT `AreaChart`).
+  5. **UV Sanitization Cycle Activity (`components/analytics/UvCycleAnalyticsCard.tsx`, `hooks/useUvCycleAnalytics.ts`, `lib/uv-cycle-analytics.ts`)**:
+     * 4-period clickable PHT summary strip (`Today` / `Selected Day`, `This Week`, `This Month`, `This Year`) displaying cycle counts and total durations.
+     * `Day` / `Week` / `Month` / `Year` switcher, calendar date navigator (`Prev`, date picker, `Next`, `Today`), Day-mode resolution switcher (`Hourly`, `Minute`, `Exact (HH:mm:ss)`), `00:00–23:59` hour filter, and click-to-drill-down (`Year -> Month -> Day -> Hour -> Exact second`).
+     * Inline **Relative Effectivity (%)** indicator $= (\text{Interrupted Avg} \div \text{Completed Avg}) \times 100$ grounded in UV-C dose reciprocity ($H = I \times t$), rendering `N/A` when no interrupted cycles or completed baseline exist.
+     * Recharts `LineChart` (cumulative `stepAfter` line in Exact mode; total + dashed interrupted series in bucketed modes), 5-second live delta polling on Today (30s on historical views), searchable `Verified UV Cycle Logs` table (`Date (PHT)`, `Exact Time (HH:mm:ss)`, `Duration`, `Status`, `Device`, `Log ID`), and quick **Export** menu (`Download PDF (Lab Report)`, `Download CSV (Exact Logs)`, `Open in Reports Page` deep-link).
 
 ---
 
 ### 6. Incident Alarms & Alert Triage (`/alerts`)
 * **URL Route**: `/alerts`
-* **Target Audience**: On-duty supervisors and maintenance staff.
+* **Target Audience**: Campus Administrators (`admin` role only; field supervisors and technicians use the Klir Mobile App).
 * **Purpose**: Centralized incident response center for hardware faults, water overuse, and overdue maintenance tasks.
 * **Key Capabilities**:
   * **Severity-Grouped Triage**: Filter alarms by `Critical` (leaks, sensor offline), `Warning` (high usage threshold), or `Info`.
@@ -394,13 +439,16 @@ flowchart TD
 
 ### 7. Custodial Work Orders & Task Management (`/tasks`)
 * **URL Route**: `/tasks`
-* **Target Audience**: Custodial supervisors and maintenance technicians.
-* **Purpose**: Full-screen, dedicated work order dispatch and lifecycle tracking system.
+* **Target Audience**: Campus Administrators (`admin` role only; field supervisors and technicians use the Klir Mobile App).
+* **Purpose**: Full-screen, dedicated work order dispatch, technician tracking, and QA inspection hub.
+* **Key Components**:
+  * **Maintenance Task Operations Panel (`MaintenanceTaskPanel.tsx`)**: Full-width work order dispatch form, live task status feed, and photo-proof QA inspection actions (**Approve**, **Flag for Recheck**, or **Reassign**).
+  * **Searchable Restroom Combobox (`ToiletUnitSelect.tsx`)**: Embedded inside `MaintenanceTaskPanel.tsx`, providing floor-grouped fuzzy selection across all 22 campus restrooms, 96 stalls, and the `toilet-01` hardware pilot bench.
 * **Work Order Lifecycle**:
-  1. `unassigned` / `pending`: Created via automation or supervisor dispatch.
+  1. `unassigned` / `pending`: Created via automation or administrative/supervisor dispatch.
   2. `acknowledged`: Technician accepted the task on their mobile app.
   3. `completed`: Technician submitted custodial checklist and uploaded before/after photo proof.
-  4. `flagged`: Supervisor inspected photo proof and rejected the work with mandatory remarks.
+  4. `flagged`: Reviewer inspected photo proof and rejected the work with mandatory remarks.
   5. `rechecking`: Technician accepted the rejection and committed to re-cleaning.
 
 ---
@@ -436,22 +484,25 @@ flowchart TD
 ### 10. Multi-Format Compliance & Export Engine (`/reports`)
 * **URL Route**: `/reports`
 * **Target Audience**: Campus administrators, audit teams, facility directors.
-* **Purpose**: Generates institutional-grade compliance and facility auditing reports.
-* **Supported Export Types**:
-  * **Usage Summary Report**: Aggregated flushes, water volume, and UV cycles.
-  * **Maintenance Tasks Summary**: Full history of work orders, completion times, and technician performance.
-  * **Supervisor QA Audit Log**: Inspection records, approval rates, and flagged re-cleaning logs.
+* **Purpose**: Generates institutional-grade compliance, operational, and laboratory auditing reports with browser print support and session export history.
+* **Supported Export Types (5 Report Types)**:
+  1. **UV Sanitization Cycle Logs (`uv_cycles`)**: Includes a live interactive `UvCycleReportCanvas` (`components/reports/UvCycleReportCanvas.tsx`) preview featuring 4 KPI tiles, Relative Effectivity strip, Recharts line graph, single-day `hour` / `minute` / `second` resolution toggle, searchable raw log table, and URL deep-link support (`?type=uv_cycles&from=...&to=...&granularity=...`).
+  2. **Daily Restroom Activity (`daily`)**: Day-level operational telemetry rollup.
+  3. **Restroom Usage & Water Report (`usage_summary` → API `custom`)**: Aggregated flushes, water volume, and UV metrics over custom date windows.
+  4. **Cleaning & Maintenance Tasks (`maintenance_tasks`)**: Full history of work orders, completion times, and technician performance.
+  5. **Supervisor Inspections (`supervisor_audit`)**: QA inspection records, approval rates, and flagged re-cleaning logs.
+* **PHT-Aligned Date Presets (8 Options)**: `Today`, `This Week (Mon–Sun)`, `Last 7 Days`, `This Month`, `Last 30 Days`, `Last Month`, `This Year`, and `Custom Date Range` (up to 366 days).
 * **Output Formats**:
-  * **PDF**: Client-side compiled via `@react-pdf/renderer` with official SDCA institutional letterhead.
-  * **CSV**: Structured spreadsheet data for Microsoft Excel or Google Sheets.
-  * **JSON**: Raw telemetry feeds for external data pipelines.
+  * **PDF (Server-Side Native PDF 1.4)**: Compiled server-side (`runtime = 'nodejs'`) as native PDF 1.4 buffers via `lib/pdf-report.tsx` with official SDCA institutional letterhead (does not depend on client-side `@react-pdf/renderer`). For `uv_cycles`, `lib/uv-lab-pdf.ts` generates an **ISO/IEC 17025 (Clause 7.8) aligned Laboratory Report PDF 1.4** featuring a native vector Line Graph, multi-font typography, repeating table headers, up to 250 verbatim PHT `HH:mm:ss` log rows, Relative Effectivity metrics, running `Page X of Y` headers/footers, 3-column formal authorization sign-off (`PREPARED BY`, `REVIEWED BY`, `APPROVED BY`), and an End-of-Report seal.
+  * **CSV**: Formula-injection-safe (`escapeCsvField`) structured spreadsheet data for Microsoft Excel or Google Sheets.
+  * **JSON**: Structured telemetry and audit exports for external data pipelines.
 
 ---
 
 ### 11. User Profile & Preferences (`/profile`)
 * **URL Route**: `/profile`
-* **Target Audience**: All authenticated users.
-* **Purpose**: View account credentials, role claims (`admin`, `supervisor`, `technician`/`maintenance`), active build version badge (`Klir Admin Web • v1.61.0`), update security passwords, and customize theme settings (Light / Dark mode).
+* **Target Audience**: Authenticated Web Portal Administrators.
+* **Purpose**: Renders the **Account Profile Overview** (initials avatar, full name, institutional email, role badge sourced directly from `useAuth()` rather than a direct Firestore read, and the `Klir Admin Web • v1.61.0` build badge) alongside **Notification Preferences** toggles (`criticalAlerts`, `highPriorityAlerts`). Light/Dark theme switching is controlled from the dashboard header/layout, while password resets are managed via `/portal-admin/forgot-password` or `/staff`.
 
 ---
 
@@ -476,6 +527,7 @@ flowchart TD
     * **Role Indicator**: Static high-contrast pill with custom Lucide icon (`ShieldCheck` for Supervisor, `Wrench` for Technician, `ShieldAlert` for Admin). Role claims are configured during provisioning and are strictly immutable in assignment management.
     * **Assigned Facility & Shift**: Facility is strictly locked to `SDCA Annex Building`; working shift is clearly indicated as `1st`, `2nd`, or `3rd`.
     * **Workload Status**: Real-time status badge (`Available` with green dot, `On Task #TK-...` linking to active work order, or `Deactivated`).
+    * **Quota-Resilient Fallback Roster**: When Cloud Firestore hits quota exhaustion, `/api/staff` and `/api/maintenance-personnel` gracefully fall back to Firebase Auth + the 7-account `KNOWN_MAINTENANCE_ACCOUNTS` roster in `lib/local-runtime-cache.ts` (including `justine@gmail.com` / Justine Lopez) so administrative and dispatch workflows remain operational.
     * **Contextual Actions Menu**:
       * **`Edit Assignment`**: Opens an accessible modal to reassign shift schedules. Role claims are immutable, the facility is locked to `SDCA Annex Building`, and only the **Assigned Shift** (`1st`, `2nd`, or `3rd`) is editable.
       * **`Send Password Reset`**: Generates and dispatches a verified password setup link directly to the employee's institutional email address via Firebase Identity Toolkit.
@@ -489,6 +541,7 @@ flowchart TD
     * Clean single-dismiss `✕` modal dialog conforming to Design 3's guidelines (no duplicate header handles).
     * Inputs with strict validation: Full Name, Institutional Email (`@sdca.edu.ph`), Role Selector, Facility Assignment (locked to `SDCA Annex Building`), and Shift Assignment (`1st`, `2nd`, `3rd`).
     * **Welcome & Password Setup Checkbox**: When checked, automatically generates and emails an onboarding password setup link to the employee.
+    * **Custom Claim Sync & Cache Invalidation**: `POST /api/staff` immediately writes Firebase Auth custom claims (`{ role }`) and invalidates runtime and profile caches (likewise mirrored by CLI scripts `scripts/set-admin.mjs` and `scripts/create-maintenance-accounts.mjs`).
     * **Atomic Compensation Rollback**: If Cloud Firestore profile creation encounters an error, the newly provisioned Firebase Auth user is deleted immediately, guaranteeing zero orphaned credentials.
 * **Design System & Accessibility Standards**:
   * **Zero Emojis**: Uses official custom SVG Lucide icons exclusively (`Users`, `ShieldCheck`, `Wrench`, `UserCheck`, `Building2`, `Clock`, `KeyRound`, `UserX`, etc.).
@@ -502,8 +555,11 @@ flowchart TD
 ### 1. Autonomous Touchless Sanitation
 The ESP32 microcontroller continuously polls the HC-SR04 ultrasonic sensor. When a user approaches within $30\text{ cm}$, the motorized servo swings open the lid ($0^\circ$). When the user departs and is absent for $>3000\text{ ms}$, the lid closes ($180^\circ$), the 12V solenoid valve fires a measured 3-second flush, and the 254nm UV-C lamp illuminates for 5 seconds to neutralize airborne droplets and bowl pathogens.
 
-### 2. Continuous Telemetry Ingestion & Watchdog Monitor
-Because serverless runtimes kill long-lived TCP connections, Klir runs a dedicated **`mqtt-listener`** service on Railway. It maintains a 24/7 TLS connection to HiveMQ Cloud. A built-in watchdog monitors device heartbeats; if an ESP32 fails to check in within 60 seconds, the device is flagged as offline and an alert is issued.
+### 2. Continuous Telemetry Ingestion, Watchdog & MQTT Hardening
+Because serverless runtimes kill long-lived TCP connections, Klir runs a dedicated **`mqtt-listener`** service on Railway (`mqtt-listener/src/index.ts`). It maintains a 24/7 TLS connection to HiveMQ Cloud (`getMqttClient()`) and coordinates three background workers:
+* **Heartbeat Watchdog & Online Windows**: Monitors device heartbeats across tiered freshness boundaries — `mqtt-listener/src/alert-engine.ts` flags hardware offline after `60s` (`OFFLINE_TIMEOUT_MS`), the web portal applies a `90s` grace window (`DEVICE_HEARTBEAT_TIMEOUT_MS` in `lib/device-constants.ts`), and `uptime-tracker.ts` evaluates active session ticks within a `5-minute` window (`FIVE_MIN_MS`).
+* **Retained-Packet & Payload Hardening**: `mqtt-client.ts` drops broker-retained packets (`packet?.retain`) on reconnect to prevent stale re-triggers, coalesces ultrasonic burst frames, validates completed flow frames (`isValidCompletedFlowEvent`), and enforces finite-number guards across `alert-engine.ts`, `firestore-writers.ts`, and `hardware-counters.ts`.
+* **Fail-Fast Startup Validation**: `startup-config.ts` verifies that all required HiveMQ and Firebase Admin environment variables are configured with non-placeholder values before connecting.
 
 ### 3. Closed-Loop Supervisor QA Audit Workflow & Direct Accountability Lock
 To prevent "ghost cleaning" (technicians marking tasks complete without cleaning) and enforce individual custodial accountability:
@@ -515,11 +571,11 @@ To prevent "ghost cleaning" (technicians marking tasks complete without cleaning
    * **Direct Accountability Lock (ISO 9001 / CAPA)**: When flagged, the work order **locks directly to the original technician** who submitted it. The technician must accept the re-inspection and rectify their work. Reassignment is disabled by default to prevent task dumping.
    * **Authorized Shift-Handoff Override**: If the original technician is off-shift, on leave, or unavailable, supervisors can toggle an explicit override with a mandatory justification ($\ge 5$ characters) to reassign the task, logging a `TASK_REASSIGNED` audit record.
 
-### 4. Automated Dispatch & Leak Anomaly Engine
-The system processes continuous flow meter pulses. If water flows continuously at $>0.5\text{ L/min}$ for $>45\text{ seconds}$ outside of an active flush cycle, the engine:
-1. Logs a **Critical Leak Alert** in Cloud Firestore.
-2. Dispatches an emergency plumbing work order to the assigned floor technician.
-3. Broadcasts high-priority Firebase Cloud Messaging (FCM) push alerts to custodial mobile phones.
+### 4. Automated Dispatch, Leak Anomaly & Unassigned Task Sweeper
+The automation engine (`mqtt-listener/src/automation-engine.ts`) evaluates live telemetry across four rule triggers — `ultrasonic_sensor_fault`, `water_overuse`, `no_water_after_flush`, and `maintenance_due` — with Firestore-persisted recovery state (`processPendingAutomationState()` running on startup and every 5 minutes):
+1. If water flows continuously at $>0.5\text{ L/min}$ for $>45\text{ seconds}$ outside of an active flush cycle, the engine logs a **Critical Leak Alert** in Cloud Firestore and dispatches an emergency plumbing work order to an active (`active !== false`) floor technician via `mqtt-listener/src/task-service.ts`.
+2. High-priority Firebase Cloud Messaging (FCM) push alerts are broadcast to assigned custodial mobile devices.
+3. **Unassigned Task Sweeper (`mqtt-listener/src/unassigned-task-sweeper.ts`)**: When all technicians are busy, automated tasks queue as `unassigned` and are periodically retried transactionally (default 120s sweep interval, 60s retry cadence, 120s quota backoff; tunable via env vars) until an active technician becomes available.
 
 ### 5. Campus Batch QR Generator & Printable Sheets
 Facility managers can open the **Batch QR Modal** from `/configuration` to generate print-ready SVG QR codes for all 96 stalls. The generator automatically:
@@ -544,6 +600,30 @@ To maintain precise, real-time situational awareness of personnel across the cam
 * **Background Web Presence Heartbeat**: Authenticated web clients periodically dispatch a presence heartbeat via `/api/staff/presence` every 60 seconds (coordinated with browser visibility and focus state transitions), continuously updating `lastSeen: serverTimestamp()` in Cloud Firestore.
 * **2-Minute Heartbeat TTL Watchdog**: The platform evaluates active staff connectivity against a strict 2-minute TTL expiration threshold ($\Delta t \le 120\text{s}$). Staff accounts without an active heartbeat within 2 minutes are automatically flagged as offline (`isOnline: false`).
 * **Cross-Platform Presence Dot Indicators**: Staff avatars in the management portal render a live emerald (`#16A34A`) indicator for online personnel and a muted slate (`#94A3B8`) dot for offline personnel, seamlessly synchronizing with mobile background/foreground presence state.
+
+### 9. Statistical Predictive Maintenance & RUL Forecasting
+Engineered in `lib/predictive-maintenance.ts` and surfaced on `/analytics` for prototype hardware unit `toilet-01`:
+* **Sensor-Backed Remaining Useful Life (RUL)**: Tracks cumulative wear strictly for sensor-instrumented parts — the **YF-S201 Water Flow Sensor** (rated `500 L`) and **Submersible Water Flush Pump** (rated `1,000 flushes`), omitting uninstrumented open-loop actuators. Enforces honest zero-window handling: when window usage is `0`, `dailyBurnRate` stays `0` and `estimatedDaysRemaining` / `predictedServiceDate` remain `null` (`—`) with zero fabricated fallback burn rates.
+* **Split-Half Telemetry Drift Detection**: Compares baseline vs. recent half-window pump flow speeds (`L/s`, reactive alert `< 0.80 L`/flush) and HC-SR04 valid echo percentages (against `99%` baseline and consecutive failure streaks).
+* **OLS Linear Regression 7-Day Forecast**: Fits $\hat{y} = m \cdot x + b$ over PHT daily flush counts to project 7-day demand and water usage alongside $R^2$ goodness-of-fit, $\pm\text{RMSE}$ margin, and savings against a `6.0 L` conventional flush fixture.
+* **Proactive Alphabetical Auto-Assignment**: Dispatching maintenance from `/analytics` invokes `POST /api/tasks` with `autoAssign: true`, selecting an available active technician by lowest workload and then alphabetically (`lib/task-assignment.ts`).
+
+### 10. Log-Backed UV Sanitization Analytics & ISO/IEC 17025 PDF Lab Reports
+Powered by `lib/uv-cycle-analytics.ts`, `lib/uv-lab-pdf.ts`, `components/analytics/UvCycleAnalyticsCard.tsx`, and `components/reports/UvCycleReportCanvas.tsx`:
+* **PHT Rollups & Exact Second Drill-Down**: Combines atomic `uvCyclesDaily` PHT rollups with raw `uvCycles` documents to navigate seamlessly from `Year → Month → Day → Hour → Exact (HH:mm:ss)` with 5-second live delta cursor polling on Today.
+* **Duration-Based Relative Effectivity**: Computes $(\text{Interrupted Avg Duration} \div \text{Completed Avg Duration}) \times 100$ under UV-C dose reciprocity ($H = I \times t$), rendering `N/A` when no baseline or interruptions exist.
+* **ISO/IEC 17025 (Clause 7.8) Laboratory PDF Engine**: Compiles native server-side PDF 1.4 reports containing a vector Line Graph, multi-font typography, repeating headers across up to 250 verbatim PHT `HH:mm:ss` rows, Relative Effectivity metrics, `Page X of Y` running footers, 3-column authorization sign-off (`PREPARED BY`, `REVIEWED BY`, `APPROVED BY`), and an End-of-Report seal.
+
+### 11. PHT Minute-Level System Reliability & Active-Hardware SLA Tracking
+Implemented across `mqtt-listener/src/uptime-tracker.ts`, `/api/analytics/system-performance`, and `components/analytics/SystemReliabilityCard.tsx`:
+* **Active-Hardware Scoping**: Writes 1-minute PHT ticks into `deviceUptimeDaily` (`{deviceId}_{YYYY-MM-DD}`) exclusively for active hardware devices (`lastSeen !== null`), excluding QR-only room placeholders so SLA averages remain accurate.
+* **Gap-Preserving Classification**: Evaluates daily availability against the `99.5%` SLA target while cleanly separating `Tracked SLA`, `Activity Logged` (telemetry without minute logs), and `Not Monitored` (`uptimePercent: null` gaps excluded from outage rates).
+
+### 12. Firestore Quota Circuit Breaker & Multi-Tier Runtime Caching
+To keep administrative operations online under Spark/Blaze Firestore quota spikes:
+* **Server Quota Circuit Breaker & Stale Fallback (`lib/local-runtime-cache.ts`)**: Trips a 60-second global circuit breaker (`DEFAULT_QUOTA_COOLDOWN_MS = 60_000`) on `RESOURCE_EXHAUSTED`, serving bounded 250-entry TTL responses with `degraded: true` stale fallback, non-production `.local-runtime/device-cache.json` disk mirrors (shared pattern with `mqtt-listener/src/local-runtime-cache.ts`), and the 7-account `KNOWN_MAINTENANCE_ACCOUNTS` roster fallback.
+* **Auth Fast-Path & Fail-Closed Profile Cache (`lib/auth-helpers.ts`)**: Maintains a 5-minute, 500-entry `userProfileCache` with custom-claim fast-path and background `setCustomUserClaims` synchronization; on quota errors falls back strictly in order `stale cache → token custom claim → adminAuth.getUser` (failing closed if disabled or missing).
+* **Route TTL Caches & Client GET Coalescing (`lib/api-client.ts`)**: Client `api-client.ts` coalesces identical per-user GET requests for 8 seconds, retries 401 responses once with forced `getIdToken(true)`, and returns graceful degraded payloads on 5xx GETs. Server routes enforce bounded `.limit(...)` queries and route-level TTL caches (`15s` alerts/tasks/device-connection, `20s` issue-reports, `30s` devices/staff/maintenance-personnel/automation-rules, `60s` `auth/me` presence write throttle, `120s` analytics, `5m` UV year cache + `4s` live delta cooldown).
 
 ---
 
@@ -570,27 +650,31 @@ Klir enforces strict server-side RBAC and strict platform boundary isolation:
 | **Manage Automation Rules (`/configuration`)** | ✅ Full | ❌ No | ❌ No | ❌ No |
 | **Export Compliance Reports (PDF/CSV)** | ✅ Full | ✅ Yes (Mobile Hub) | ❌ No | ❌ No |
 
-### Enterprise Security & Audit Safeguards (NIST SP 800-92, ISO 27001, 21 CFR Part 11):
-* **Append-Only System Audit Trail**: All operational and security actions across web and mobile clients are logged to the immutable `/auditLogs/{logId}` collection in Cloud Firestore. Security rules enforce `allow create: if isStaff(); allow update, delete: if false;`, ensuring tamper-evident non-repudiation in full compliance with **21 CFR Part 11** and **SOC 2 Type II**.
-* **Administrative Soft Deletion Standard**: In compliance with institutional audit standards, work orders and user records are **never hard-deleted** from the database. Instead, administrative removals follow soft deletion (`status: 'cancelled'` or `isDeleted: true` with recorded actor, timestamp, and mandatory reason) to preserve complete evidence and analytical integrity for academic papers.
-* **Multi-Period Compliance Aggregations**: Supports automated compliance tracking across **Today (24h)**, **This Week (7d)**, and **This Month (30d)**:
-  * User authentications & shift terminations.
-  * Work order lifecycle volumes (automated IoT triggers vs. manual admin dispatch).
-  * SLA performance: Response time (alert to acknowledgement) and execution duration.
-  * First-Time Pass Rate (FTPR): Percentage of work orders approved on first inspection vs. returned for rework.
-  * Administrative soft-deletions and configuration changes.
-* **Decommissioned Public Self-Registration**: In accordance with institutional data policies, self-service registration endpoints (`/portal-admin/register`) are disabled. All operational credentials require deliberate administrative provisioning.
-* **No Token Storage in Cookies**: Prevents Cross-Site Scripting (XSS) session hijacking by storing auth tokens in Firebase's internal IndexedDB storage.
-* **Per-IP & Per-User Rate Limiting**: All critical API endpoints are protected by `lib/rate-limit.ts` to thwart brute-force and DDoS attacks.
-* **Strict Zod Input Validation**: Every request payload is strictly sanitized against Zod schemas in `lib/schemas.ts`.
-* **CORS Origin Whitelisting**: Strict origin headers reject unauthorized cross-domain API calls.
-* **Logic Audit & Storage Security Assessment**: Full end-to-end audit confirms strict role claim checks on user creation (`/api/staff`, `/api/auth/register`), atomic rollback on failure, immediate token revocation upon deactivation, and SAIF-compliant cloud storage bucket isolation.
+### Enterprise Security, Storage & Audit Safeguards (NIST SP 800-92, ISO 27001, OWASP):
+* **Firestore Security Rules & Active-User Enforcement (`firestore.rules`)**:
+  * **Global Active Account Gate (`isUserActive()`)**: Enforced across all protected collections, blocking accounts with `active: false` or `isActive: false` from reads/writes and preventing self-modification of `active`, `isActive`, or `role`.
+  * **Audit Log Governance (`/auditLogs/{logId}`)**: Enforces `allow read: if isSupervisor();`, `allow create: if isMaintenance() && request.resource.data.get('userUid', null) == request.auth.uid;`, and `allow update, delete: if isAdmin();`.
+  * **Task Ownership & Telemetry Isolation**: Includes `recheckedBy` in `isTaskOwner`, restricts `sensorReadings/{readingId}/readings/{subReadingId}` to read-only (`write: if false`), and denies all direct client access to `issueReports/**` and `publicIssueReport*` collections (mediated exclusively via server API routes).
+* **Account Soft Deactivation vs. Task Deletion Lifecycle**: Staff accounts are soft-deactivated (`active: false`, Firebase Auth `disabled: true`, plus `revokeRefreshTokens`) so historical custodial records and audit trails remain intact. By contrast, `DELETE /api/tasks/[id]` performs a transactional **hard delete** that simultaneously releases technician availability and clears associated `automationTaskGuards`.
+* **Cloud Storage Isolation & Upload Hardening (`storage.rules`)**:
+  * `issue-report-evidence/**`: All direct client reads/writes are denied; evidence is uploaded and streamed exclusively through server-side Admin SDK routes.
+  * `tasks/{taskId}/{fileName}` & `task-proofs/{taskId}/{fileName}`: Enforces `isValidTaskImageWrite` (`< 10 MB`, `image/(jpeg|jpg|png|webp)`, strict filename prefix regex `^(before|after|flag|extra|proof)_[A-Za-z0-9_.-]+\.(jpg|jpeg|png|webp)$`, and `allow delete: if false`).
+  * `avatars/{userId}/{fileName}`: UID-scoped `< 5 MB` image rules with UID-scoped delete.
+* **Dynamic CORS Allowlist & HTTP Security Headers (`lib/cors.ts`, `middleware.ts`)**:
+  * `lib/cors.ts` dynamically whitelists deployment origins (`NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_APP_URL`, `VERCEL_PROJECT_PRODUCTION_URL`, `VERCEL_URL`, `https://kliradmin.vercel.app`, and `localhost:3000/3001`).
+  * `middleware.ts` injects `X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff`, `X-XSS-Protection`, `Referrer-Policy`, and a strict `Content-Security-Policy` (`frame-ancestors 'self'`).
+* **API & Workflow Hardening**:
+  * Owner-scoped report downloads (`GET /api/reports/[id]/download` validates `meta.userId === user.uid`), CSV formula-injection neutralization (`escapeCsvField`), and strict ISO date-range bounds (`lib/date-utils.ts`, max 366 days).
+  * Transactional `flag-task` validating `https://` `flagPhotoUrls` (max 10); assignee/broadcast ownership verification on `accept-recheck`; active `maintenance`/`technician` target validation on `reassign-task`; rate-limited `password-reset/confirm` (10/15m) with HIBP breach checks for passwords $\ge 12$ characters.
+* **Decommissioned Public Self-Registration**: In accordance with institutional data policies, self-service registration (`/portal-admin/register`) is disabled; all accounts require administrative provisioning.
+* **No Auth Secrets in Cookies**: Firebase ID tokens remain exclusively in Firebase Auth's IndexedDB storage (never stored in cookies), preventing XSS token theft. A non-secret boolean presence flag cookie (`auth-token=1`, `sameSite: 'lax'`) is set solely to support SSR root redirection (`app/page.tsx`).
+* **Per-IP & Per-User Rate Limiting & Zod Validation**: Critical API routes enforce `lib/rate-limit.ts` throttling and strict payload validation via Zod schemas (`lib/schemas.ts`).
 
 ---
 
-## 📋 Comprehensive REST API Reference (52 Endpoints)
+## 📋 Comprehensive REST API Reference (66 Endpoints)
 
-All API endpoints are located under `/api/` and require an `Authorization: Bearer <ID_TOKEN>` header (except public endpoints).
+Across **53 Next.js App Router route files**, Klir exposes **66 distinct REST endpoints** (**67 HTTP handlers**, counting the `PUT` alias re-exported alongside `PATCH` on `/api/tasks/[id]`). All routes reside under `/api/` and require an `Authorization: Bearer <ID_TOKEN>` header unless explicitly marked `Public` or `Cron Secret`.
 
 ### 1. Actuators & Remote Overrides (5 Endpoints)
 | Method | Endpoint | Allowed Roles | Description |
@@ -601,49 +685,52 @@ All API endpoints are located under `/api/` and require an `Authorization: Beare
 | `POST` | `/api/actuators/lid/close` | `admin` | Move servo motor to close lid ($180^\circ$) |
 | `POST` | `/api/actuators/reset` | `admin` | Issue hardware watchdog software reset |
 
-### 2. Alarms & Incident Triage (3 Endpoints)
+### 2. Alarms & Incident Triage (4 Endpoints)
 | Method | Endpoint | Allowed Roles | Description |
 | :--- | :--- | :---: | :--- |
-| `GET` | `/api/alerts` | `admin`, `supervisor`, `maintenance` | Query active and historical threshold alarms |
-| `POST` | `/api/alerts/[id]/acknowledge` | `admin`, `supervisor`, `maintenance` | Mark an individual alert as resolved |
-| `POST` | `/api/alerts/acknowledge-all` | `admin`, `supervisor` | Batch acknowledge all unresolved alerts |
+| `GET` | `/api/alerts` | `admin`, `supervisor` | Query active and historical threshold alarms (15s TTL cache) |
+| `POST` | `/api/alerts` | `admin`, `supervisor` | Create an incident alert (rate-limited: 30 requests/min) |
+| `POST` | `/api/alerts/[id]/acknowledge` | `admin`, `supervisor` | Mark an individual alert as resolved |
+| `POST` | `/api/alerts/acknowledge-all` | `admin` | Batch acknowledge all unresolved alerts |
 
-### 3. Analytics & Telemetry (4 Endpoints)
+### 3. Analytics & Telemetry (5 Endpoints)
 | Method | Endpoint | Allowed Roles | Description |
 | :--- | :--- | :---: | :--- |
-| `GET` | `/api/analytics/dashboard` | `admin`, `supervisor`, `maintenance` | Top-level KPI counts for the executive dashboard |
-| `GET` | `/api/analytics/flush-patterns` | `admin`, `supervisor`, `maintenance` | Hourly flush distribution across building floors |
-| `GET` | `/api/analytics/water-usage` | `admin`, `supervisor`, `maintenance` | Water consumption and conservation estimates |
-| `GET` | `/api/analytics/system-performance` | `admin`, `supervisor`, `maintenance` | MQTT latency, uptime, and controller health |
+| `GET` | `/api/analytics/dashboard` | `admin`, `supervisor` | PHT-bucketed executive KPI metrics with 120s cache & quota-circuit fallback |
+| `GET` | `/api/analytics/flush-patterns` | `admin`, `supervisor` | PHT 24-hour & daily flush distribution with runtime cache & quota fallback |
+| `GET` | `/api/analytics/water-usage` | `admin`, `supervisor` | Zero-filled PHT daily water consumption & conservation metrics with quota fallback |
+| `GET` | `/api/analytics/system-performance` | `admin`, `supervisor` | PHT minute-level `uptimeLogs`/`uptimeSummary`, active-hardware live snapshot, and `predictiveMaintenance` (RUL, pump/ultrasonic drift, 7-day OLS forecast, optional `includeCampusRisk`) |
+| `GET` | `/api/analytics/uv-cycles` | `admin`, `supervisor` | Log-backed PHT UV analytics supporting period drill-down (`period=day\|week\|month\|year`, `date`, `granularity=hour\|minute\|second`, `hour`, `since` delta cursor, `refresh`) and custom range mode (`from`, `to`, max 366d) via `uvCyclesDaily` rollups & quota-cache fallback |
 
 ### 4. Authentication & Staff Identity (6 Endpoints)
 | Method | Endpoint | Allowed Roles | Description |
 | :--- | :--- | :---: | :--- |
-| `POST` | `/api/auth/login` | Public | Authenticate user and issue session token |
-| `POST` | `/api/auth/register` | `admin` | Provision staff account with RFC check and HIBP check |
+| `POST` | `/api/auth/login` | Public | Authenticate user with normalized anti-enumeration invalid-credential errors |
+| `POST` | `/api/auth/register` | `admin` | Provision staff account with RFC check, HIBP check, and atomic rollback |
 | `POST` | `/api/auth/logout` | Authenticated | Invalidate current user session |
-| `GET` | `/api/auth/me` | Authenticated | Retrieve authenticated user profile and RBAC role |
+| `GET` | `/api/auth/me` | Authenticated | Retrieve authenticated profile & RBAC role (60s presence write throttle) |
 | `POST` | `/api/auth/password-reset/request` | Public | Request password reset verification link |
-| `POST` | `/api/auth/password-reset/confirm` | Public | Complete password reset with verification code |
+| `POST` | `/api/auth/password-reset/confirm` | Public | Complete password reset with code (rate-limited 10/15m + HIBP check for $\ge 12$ chars) |
 
 ### 5. Automation Rules Engine (5 Endpoints)
 | Method | Endpoint | Allowed Roles | Description |
 | :--- | :--- | :---: | :--- |
-| `GET` | `/api/automation-rules` | `admin`, `supervisor` | List automated threshold dispatch rules |
+| `GET` | `/api/automation-rules` | `admin`, `supervisor` | List automated threshold dispatch rules (30s TTL cache) |
 | `POST` | `/api/automation-rules` | `admin` | Create a new automated dispatch rule |
 | `PUT` | `/api/automation-rules/[id]` | `admin` | Update rule thresholds, intervals, or status |
 | `DELETE` | `/api/automation-rules/[id]` | `admin` | Delete an automation rule |
-| `POST` | `/api/automation-rules/[id]/reset-counter` | `admin`, `supervisor` | Reset trigger cycle activation counter |
+| `POST` | `/api/automation-rules/[id]/reset-counter` | `admin` | Reset trigger cycle activation counter |
 
-### 6. Campus Devices & Roster (6 Endpoints)
+### 6. Campus Devices & Roster (7 Endpoints)
 | Method | Endpoint | Allowed Roles | Description |
 | :--- | :--- | :---: | :--- |
-| `GET` | `/api/devices` | `admin`, `supervisor`, `maintenance` | List all registered SDCA restroom devices |
+| `GET` | `/api/devices` | `admin`, `supervisor`, `maintenance` | List all registered SDCA restroom devices (30s TTL cache) |
 | `POST` | `/api/devices` | `admin` | Register a new restroom device or stall |
 | `GET` | `/api/devices/[id]` | `admin`, `supervisor`, `maintenance` | Fetch device hardware specifications and configuration |
-| `PUT` | `/api/devices/[id]` | `admin` | Update device settings (e.g. enable public QR reporting) |
-| `GET` | `/api/devices/[id]/status` | `admin`, `supervisor`, `maintenance` | Real-time ESP32 online/offline connectivity |
-| `GET` | `/api/maintenance-personnel` | `admin`, `supervisor`, `maintenance` | Real-time technician roster with live workload counts |
+| `PUT` | `/api/devices/[id]` | `admin`, `supervisor` | Update device settings (`publicReportingEnabled` updates restricted to `admin`) |
+| `DELETE` | `/api/devices/[id]` | `admin` | Remove a registered restroom device |
+| `GET` | `/api/devices/[id]/status` | `admin`, `supervisor`, `maintenance` | Real-time ESP32 online/offline connectivity (15s TTL cache) |
+| `GET` | `/api/maintenance-personnel` | `admin`, `supervisor`, `maintenance` | Real-time technician roster with live workload counts & quota fallback |
 
 ### 7. Custodial Notes (2 Endpoints)
 | Method | Endpoint | Allowed Roles | Description |
@@ -651,54 +738,57 @@ All API endpoints are located under `/api/` and require an `Authorization: Beare
 | `GET` | `/api/maintenance-notes` | `admin`, `supervisor`, `maintenance` | Query custodial log entries for a restroom |
 | `POST` | `/api/maintenance-notes` | `admin`, `supervisor`, `maintenance` | Add custodial note to a restroom or work order |
 
-### 8. Public QR Stall Issue Reporting (6 Endpoints)
+### 8. Public QR Stall Issue Reporting (7 Endpoints)
 | Method | Endpoint | Allowed Roles | Description |
 | :--- | :--- | :---: | :--- |
-| `POST` | `/api/public/issue-reports` | Public | Submit stall issue report with live camera photo proof |
-| `GET` | `/api/issue-reports` | `admin` | Query crowdsourced reports by status |
+| `GET` | `/api/public/issue-reports` | `admin` | Admin diagnostic health check (Firebase Admin, Firestore, GCS bucket, fingerprint secret) |
+| `POST` | `/api/public/issue-reports` | Public | Submit stall issue report with live camera photo proof (6 MiB ceiling, HMAC IP fingerprint) |
+| `GET` | `/api/issue-reports` | `admin` | Query crowdsourced reports by status (20s TTL cache) |
 | `POST` | `/api/issue-reports/[id]/confirm` | `admin` | Confirm report and automatically dispatch work order |
 | `POST` | `/api/issue-reports/[id]/dismiss` | `admin` | Dismiss invalid or duplicate report |
-| `GET` | `/api/issue-reports/[id]/evidence/[submissionId]` | `admin` | Stream captured photo evidence from cloud storage |
-| `POST` | `/api/cron/public-issue-report-jobs` | Cron Secret | Automated recovery and escalation background job |
+| `GET` | `/api/issue-reports/[id]/evidence/[submissionId]` | `admin` | Stream captured photo evidence from private cloud storage |
+| `GET` | `/api/cron/public-issue-report-jobs` | Cron Secret | Daily Vercel Cron recovery & escalation job (`Authorization: Bearer <CRON_SECRET>` via SHA-256 `timingSafeEqual`; fails closed 503 if unset, 401 if invalid) |
 
 ### 9. Compliance Reports & PDF Exports (2 Endpoints)
 | Method | Endpoint | Allowed Roles | Description |
 | :--- | :--- | :---: | :--- |
-| `POST` | `/api/reports/generate` | `admin`, `supervisor` | Compile performance audit report |
-| `GET` | `/api/reports/[id]/download` | `admin`, `supervisor` | Download compiled compliance PDF or CSV |
+| `POST` | `/api/reports/generate` | `admin`, `supervisor` | Rate-limited server-side report compiler (`daily`, `weekly`, `monthly`, `custom`, `maintenance_tasks`, `supervisor_audit`, `uv_cycles` with optional `granularity`, `hour`, `deviceId`) outputting native PDF 1.4 / ISO 17025 lab PDF, formula-safe CSV, or JSON |
+| `GET` | `/api/reports/[id]/download` | `admin`, `supervisor` (owner-scoped) | Re-generates and streams stored reports (including `uv_cycles`) in `pdf`, `csv`, or `json`; strictly scoped to `meta.userId === user.uid` |
 
 ### 10. Sensor Telemetry & Calibration (3 Endpoints)
 | Method | Endpoint | Allowed Roles | Description |
 | :--- | :--- | :---: | :--- |
 | `GET` | `/api/sensors/[id]/readings` | `admin`, `supervisor`, `maintenance` | Historical time-series sensor data |
 | `GET` | `/api/sensors/[id]/stats` | `admin`, `supervisor`, `maintenance` | Aggregated sensor statistics and averages |
-| `POST` | `/api/sensors/[id]/config` | `admin` | Update sensor sampling rate and debounce thresholds |
+| `PUT` | `/api/sensors/[id]/config` | `admin`, `supervisor` | Update sensor sampling rate and debounce thresholds |
 
-### 11. Supervisor QA & Work Order Dispatch (12 Endpoints)
+### 11. Supervisor QA & Work Order Dispatch (15 Endpoints / 16 Handlers)
 | Method | Endpoint | Allowed Roles | Description |
 | :--- | :--- | :---: | :--- |
-| `GET` | `/api/tasks` | `admin`, `supervisor`, `maintenance` | Query work orders with status, priority, and assignee filters |
-| `POST` | `/api/tasks` | `admin`, `supervisor` | Create and assign a maintenance work order with auto-enrichment |
+| `GET` | `/api/tasks` | `admin`, `supervisor`, `maintenance` | Query work orders with status, priority, and assignee filters (15s TTL cache) |
+| `POST` | `/api/tasks` | `admin`, `supervisor` | Create work order with metadata enrichment and optional `autoAssign: true` (lowest-workload alphabetical technician selection returning `{ taskId, status, assignedTo, assignedToName }`) |
 | `POST` | `/api/tasks/create` | `admin`, `supervisor` | Alternate dispatch route with device metadata resolution |
 | `GET` | `/api/tasks/[id]` | `admin`, `supervisor`, `maintenance` | Retrieve single task record and timeline history |
-| `PUT` | `/api/tasks/[id]` | `admin`, `supervisor` | Update task instructions, priority, or assigned personnel |
-| `DELETE` | `/api/tasks/[id]` | `admin`, `supervisor` | Permanently delete a work order |
-| `POST` | `/api/tasks/[id]/acknowledge` | `maintenance` | Record technician acknowledgment timestamp |
-| `POST` | `/api/tasks/[id]/accept-recheck` | `maintenance` | Acknowledge flagged task and commit to re-cleaning |
-| `POST` | `/api/tasks/[id]/complete` | `maintenance` | Submit completion checklist, notes, and photo proof |
-| `POST` | `/api/tasks/register-token` | `maintenance`, `supervisor` | Register device FCM push notification token |
+| `PATCH` / `PUT` | `/api/tasks/[id]` | `admin`, `supervisor`, or creator/assignee (pending) | Update task instructions, priority, or assignment (`PATCH` primary handler, `PUT` exported alias) |
+| `DELETE` | `/api/tasks/[id]` | `admin`, `supervisor` | Transactionally hard-delete a work order, release technician availability, and clear `automationTaskGuards` |
+| `POST` | `/api/tasks/[id]/acknowledge` | `admin`, `supervisor`, `maintenance` | Record technician acknowledgment timestamp (`requireMaintenance`) |
+| `POST` | `/api/tasks/[id]/accept-recheck` | `admin`, `supervisor`, `maintenance` | Acknowledge flagged task and commit to re-cleaning (`requireMaintenance`; enforces assignee/broadcast ownership for non-privileged roles) |
+| `POST` | `/api/tasks/[id]/complete` | `admin`, `supervisor`, `maintenance` | Submit completion checklist, notes, and photo proof (`requireMaintenance`) |
+| `POST` | `/api/tasks/register-token` | `admin`, `supervisor`, `maintenance` | Register device FCM push notification token (`requireMaintenance`) |
+| `POST` | `/api/tasks/unregister-token` | Authenticated | Remove caller's `fcmToken` from Firestore on logout/device unbind |
 | `POST` | `/api/tasks/cleanup-spam` | `admin`, `supervisor` | Batch cleanup of legacy automated spam tasks |
 | `POST` | `/api/supervisor/approve-task` | `admin`, `supervisor` | Formally approve a completed maintenance task |
-| `POST` | `/api/supervisor/flag-task` | `admin`, `supervisor` | Flag task with mandatory reason requiring re-inspection |
-| `POST` | `/api/supervisor/reassign-task` | `admin`, `supervisor` | Reallocate work order to another technician |
+| `POST` | `/api/supervisor/flag-task` | `admin`, `supervisor` | Transactionally flag task with mandatory remarks and validated `https://` `flagPhotoUrls` (max 10) |
+| `POST` | `/api/supervisor/reassign-task` | `admin`, `supervisor` | Reallocate work order to a verified active `maintenance`/`technician` target |
 
-### 12. Staff Management & Account Lifecycle (4 Endpoints)
+### 12. Staff Management & Account Lifecycle (5 Endpoints)
 | Method | Endpoint | Allowed Roles | Description |
 | :--- | :--- | :---: | :--- |
-| `GET` | `/api/staff` | `admin` | Query comprehensive roster with active task workload, shift, and status |
-| `POST` | `/api/staff` | `admin` | Provision new employee account (Firebase Auth + Firestore) with atomic rollback |
-| `PATCH` | `/api/staff/[id]` | `admin` | Update facility, shift, role, or toggle active state with instant token revocation |
+| `GET` | `/api/staff` | `admin` | Query comprehensive roster with active task workload, shift, presence, and quota fallback (30s TTL cache) |
+| `POST` | `/api/staff` | `admin` | Provision new employee account (Firebase Auth + custom `{ role }` claims + Firestore) with atomic rollback & cache invalidation |
+| `PATCH` | `/api/staff/[id]` | `admin` | Update shift or toggle active state with instant refresh token revocation |
 | `POST` | `/api/staff/[id]` | `admin` | Generate and dispatch verified password setup link to employee email |
+| `POST` | `/api/staff/presence` | `admin`, `supervisor`, `maintenance` | Record 60-second client presence heartbeat (`lastSeen`) |
 
 ---
 
@@ -751,33 +841,50 @@ cd ..
 ```
 
 ### 3. Configure Environment Variables
-Create `.env` in the root directory:
+Create `.env` in the root directory (matching `.env.example`):
 
 ```env
-# ── Public Firebase Client SDK ──────────────────────────────
+# ── Public Firebase Client SDK & Site Origin ────────────────
 NEXT_PUBLIC_FIREBASE_API_KEY=AIzaSy...
 NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=klir-project.firebaseapp.com
 NEXT_PUBLIC_FIREBASE_PROJECT_ID=klir-project
 NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=klir-project.firebasestorage.app
 NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=526260279429
 NEXT_PUBLIC_FIREBASE_APP_ID=1:526260279429:web:...
+NEXT_PUBLIC_APP_URL=http://localhost:3000
 
-# ── Firebase Admin SDK (Server-Side) ────────────────────────
+# ── Firebase Admin SDK (Server-Side Only) ───────────────────
 FIREBASE_ADMIN_PROJECT_ID=klir-project
 FIREBASE_ADMIN_CLIENT_EMAIL=firebase-adminsdk-fbsvc@klir-project.iam.gserviceaccount.com
 FIREBASE_ADMIN_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQ...\n-----END PRIVATE KEY-----\n"
+FIREBASE_STORAGE_BUCKET=klir-project.firebasestorage.app
+
+# ── Public QR Issue Reporting & Vercel Cron Secrets ─────────
+PUBLIC_REPORT_FINGERPRINT_SECRET=replace-with-long-random-hmac-secret
+PUBLIC_REPORT_TRUSTED_IP_HEADER=x-vercel-forwarded-for
+CRON_SECRET=replace-with-separate-long-random-cron-secret
 
 # ── HiveMQ Cloud MQTT Broker ────────────────────────────────
-MQTT_BROKER_URL=ffc98acba62649a5b591fc33df78cc7a.s1.eu.hivemq.cloud
+MQTT_BROKER_URL=your-cluster.s1.eu.hivemq.cloud
 MQTT_USERNAME=hardware_push
 MQTT_PASSWORD=YourMqttPassword
 MQTT_PORT=8883
 MQTT_DEVICE_ID=toilet-01
+
+# ── Optional Railway Listener Write-Throttling & Sweeper ────
+DEVICE_LAST_SEEN_MIN_UPDATE_INTERVAL_MS=30000
+ULTRASONIC_MIN_WRITE_INTERVAL_MS=15000
+ULTRASONIC_MIN_CHANGE_CM=2
+MAINTENANCE_ALERT_CHECK_INTERVAL_MS=60000
+AUTOMATION_RULES_CACHE_MS=60000
+AUTOMATION_UNASSIGNED_SWEEP_MS=15000
+AUTOMATION_UNASSIGNED_RETRY_MS=60000
+AUTOMATION_QUOTA_BACKOFF_MS=120000
 ```
 
-Create `mqtt-listener/.env` for the background ingestion worker:
+Create `mqtt-listener/.env` for the background ingestion worker (validated at boot by `mqtt-listener/src/startup-config.ts`, which fails fast on missing or placeholder credentials):
 ```env
-MQTT_BROKER_URL=ffc98acba62649a5b591fc33df78cc7a.s1.eu.hivemq.cloud
+MQTT_BROKER_URL=your-cluster.s1.eu.hivemq.cloud
 MQTT_USERNAME=hardware_push
 MQTT_PASSWORD=YourMqttPassword
 MQTT_PORT=8883
@@ -785,6 +892,16 @@ MQTT_DEVICE_ID=toilet-01
 FIREBASE_ADMIN_PROJECT_ID=klir-project
 FIREBASE_ADMIN_CLIENT_EMAIL=firebase-adminsdk-fbsvc@klir-project.iam.gserviceaccount.com
 FIREBASE_ADMIN_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQ...\n-----END PRIVATE KEY-----\n"
+
+# Optional Firestore write-throttling & automation sweeper tuning
+DEVICE_LAST_SEEN_MIN_UPDATE_INTERVAL_MS=30000
+ULTRASONIC_MIN_WRITE_INTERVAL_MS=15000
+ULTRASONIC_MIN_CHANGE_CM=2
+MAINTENANCE_ALERT_CHECK_INTERVAL_MS=60000
+AUTOMATION_RULES_CACHE_MS=60000
+AUTOMATION_UNASSIGNED_SWEEP_MS=15000
+AUTOMATION_UNASSIGNED_RETRY_MS=60000
+AUTOMATION_QUOTA_BACKOFF_MS=120000
 ```
 
 ### 4. Run Development Servers
@@ -805,7 +922,7 @@ npm run dev:listener
 Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ### 5. Automated Git SemVer Release Engine
-Klir Web features an automated, zero-dependency release engine (`scripts/release.js`) that analyzes Conventional Commits across the repository to determine semantic version increments (`v1.61.0` $\rightarrow$ Build 158):
+Klir Web features an automated, zero-dependency release engine (`scripts/release.js`) that analyzes Conventional Commits across the repository to determine semantic version increments (currently `v1.61.0`, with dynamic build counts computed from `git rev-list --count HEAD`):
 
 ```powershell
 # Preview release version bump without touching files (dry run)
@@ -819,39 +936,60 @@ npm run release
 
 ## 🚢 Production Deployment Architecture (Vercel + Railway)
 
-Because serverless environments terminate long-lived TCP connections, the production deployment is decoupled:
+Because serverless environments terminate long-lived TCP connections, the production deployment is decoupled across Vercel (web + scheduled cron) and Railway (24/7 MQTT worker):
 
 | Service Component | Hosting Platform | Runtime Model | Responsibility |
 | :--- | :--- | :--- | :--- |
-| **Web Dashboard & API Routes** | **Vercel** | Serverless Edge / Node.js | User authentication, REST API routes, dashboard UI, actuator command dispatch |
-| **MQTT Ingestion Worker** | **Railway** | 24/7 Persistent Container | Long-lived TLS MQTT connection to HiveMQ, Firestore ingestion, FCM push alerts |
+| **Web Dashboard & API Routes** | **Vercel** | Serverless Edge / Node.js | User authentication, 66 REST endpoints, dashboard UI, server-side PDF 1.4 exports, actuator dispatch |
+| **Scheduled Recovery Cron** | **Vercel Cron** (`vercel.json`) | Daily Schedule (`0 0 * * *`) | Invokes `GET /api/cron/public-issue-report-jobs` with `Authorization: Bearer <CRON_SECRET>` |
+| **MQTT Ingestion Worker** | **Railway** (`railway.json`) | 24/7 Persistent Container (`RAILPACK`) | Long-lived TLS MQTT connection to HiveMQ, Firestore ingestion, PHT uptime SLA tracking, unassigned task sweeper, FCM alerts |
+
+### Deploying the Web App & Cron to Vercel:
+1. Connect this repository to [Vercel](https://vercel.com) and configure all server-side and `NEXT_PUBLIC_*` environment variables (including `CRON_SECRET`, `PUBLIC_REPORT_FINGERPRINT_SECRET`, and `PUBLIC_REPORT_TRUSTED_IP_HEADER=x-vercel-forwarded-for`).
+2. `vercel.json` automatically provisions the daily `0 0 * * *` cron job targeting `/api/cron/public-issue-report-jobs`.
 
 ### Deploying the MQTT Listener to Railway:
-1. Connect this repository to [Railway.app](https://railway.app).
-2. Set **Root Directory** to `mqtt-listener`.
-3. Set **Start Command** to `npm run start:prod`.
-4. Copy the environment variables from `mqtt-listener/.env` into Railway's Variables settings.
+1. Connect this repository to [Railway.app](https://railway.app). `railway.json` uses `builder: "RAILPACK"` with root-aware `mqtt-listener` build/start commands (also runnable locally via `npm run railway:listener:build` and `npm run railway:listener:start`) and `ON_FAILURE` restart policy (max 10 retries).
+2. Alternatively, set **Root Directory** to `mqtt-listener` with **Start Command** `npm run start:prod`.
+3. Copy the environment variables from `mqtt-listener/.env` into Railway's Variables settings.
 
 ---
 
 ## 🧪 Testing, Diagnostics & Code Quality
 
+* **Web Jest Test Suite**: **581/581 tests passing across 59 suites** (43 unit suites + 16 integration suites).
+* **MQTT Listener Jest Test Suite**: **74/74 tests passing across 10 suites** (`mqtt-listener/src/*.test.ts`).
+* **Playwright End-to-End Suite**: **21 browser tests across 2 specs** (`e2e/auth.spec.ts` [8 tests], `e2e/dashboard.spec.ts` [13 tests]).
+* **ESLint Enforcement (`eslint.config.mjs`)**: Strictly enforces `@/` path aliases (disallowing `../*` parent imports across linted workspace files) and `unused-imports/no-unused-imports`.
+
 ```powershell
-# Run Jest unit and integration test suites (503 tests passing across 53 suites)
+# Run web Jest unit and integration suites (581 tests across 59 suites)
 npm test -- --watchAll=false
 npm run test:ci
+
+# Run web integration tests serially
+npm run test:integration
+
+# Run standalone mqtt-listener Jest suites (74 tests across 10 suites)
+npm --prefix mqtt-listener test
 
 # Run Jest in watch mode during development
 npm test
 
-# Run Playwright End-to-End browser tests
+# Run Playwright End-to-End browser tests (headless or interactive UI)
 npm run test:e2e
+npm run test:e2e:ui
 
-# Run ESLint validation
+# Run ESLint validation and production Next.js build verification
 npm run lint
+npm run build
 
-# Run security vulnerability audit
+# Run dependency security vulnerability audit (moderate+ threshold)
 npm run test:security
+
+# Preview or apply MQTT automation state reconciliation
+npm run automation:reconcile
+npm run automation:reconcile:apply
 ```
 
 ---
@@ -896,91 +1034,171 @@ FIREBASE_ADMIN_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\nMIIEvgIBADANBgkqhkiG9w0
 
 ```text
 Smart-Flush-Web-App/
+├── __tests__/                           # Jest test suites (581 tests across 59 suites)
+│   ├── helpers/                         # Shared test fixtures & Firebase/API mocks
+│   ├── integration/                     # 16 integration test suites
+│   └── unit/                            # 43 unit test suites
 ├── app/
-│   ├── (dashboard)/                     # Protected dashboard pages
+│   ├── (dashboard)/                     # Protected admin dashboard pages
 │   │   ├── alerts/page.tsx              # System alarms & threshold incident logs
-│   │   ├── analytics/page.tsx           # Water usage & flush frequency analytics
+│   │   ├── analytics/page.tsx           # PHT analytics, SLA uptime, predictive RUL & UV logs
 │   │   ├── configuration/page.tsx       # Automation rules, device registry & batch QR
-│   │   ├── dashboard/page.tsx           # Operations command center & dispatch
+│   │   ├── dashboard/page.tsx           # Operations command center & live hardware telemetry
 │   │   ├── issue-reports/page.tsx       # Admin-only public report triage & photo review
-│   │   ├── profile/page.tsx             # User account & notification preferences
-│   │   ├── reports/page.tsx             # PDF/CSV compliance audit report generator
+│   │   ├── profile/page.tsx             # Account profile overview & alert preferences
+│   │   ├── reports/page.tsx             # Server-side PDF 1.4 / ISO 17025, CSV & JSON exports
 │   │   ├── staff/page.tsx               # Institutional staff roster & provisioning hub
 │   │   ├── tasks/page.tsx               # Dedicated full-width work orders hub
-│   │   └── layout.tsx                   # Dashboard navigation, header & live badges
-│   ├── api/                             # 52 Next.js App Router API endpoints
+│   │   └── layout.tsx                   # Admin role gate, navigation, header & live badges
+│   ├── api/                             # 53 route files / 66 REST endpoints (67 HTTP handlers)
 │   │   ├── actuators/                   # Pump, UV, Lid open/close, reset routes
-│   │   ├── alerts/                      # Alarm querying & acknowledgment
-│   │   ├── analytics/                   # Aggregated metrics for telemetry charts
-│   │   ├── auth/                        # Login, registration, password reset routes
-│   │   ├── automation-rules/            # Threshold rule configuration
-│   │   ├── cron/                        # Public issue report recovery & escalation jobs
-│   │   ├── devices/                     # SDCA device registry & real-time status
-│   │   ├── issue-reports/               # Community report moderation & photo evidence
+│   │   ├── alerts/                      # Alarm querying, creation & acknowledgment
+│   │   ├── analytics/                   # 5 PHT telemetry routes (incl. uv-cycles/route.ts)
+│   │   ├── auth/                        # Login, registration, logout, profile & password reset
+│   │   ├── automation-rules/            # Threshold rule CRUD & counter resets
+│   │   ├── cron/                        # Daily Vercel Cron public issue report recovery job
+│   │   ├── devices/                     # SDCA device CRUD & real-time status
+│   │   ├── issue-reports/               # Community report moderation & private photo streaming
 │   │   ├── maintenance-notes/           # Restroom custodial log entries
-│   │   ├── maintenance-personnel/       # Real-time technician roster queries
-│   │   ├── public/                      # Zero-login QR stall issue submission
-│   │   ├── reports/                     # PDF generation and download
-│   │   ├── sensors/                     # Sensor readings and calibration config
-│   │   ├── staff/                       # Staff provisioning & roster queries
-│   │   ├── staff/[id]/                  # Staff update, deactivation, and password reset
+│   │   ├── maintenance-personnel/       # Real-time technician roster & workload queries
+│   │   ├── public/                      # Zero-login QR submission & admin health check
+│   │   ├── reports/                     # Server-side report generation & owner-scoped download
+│   │   ├── sensors/                     # Sensor readings, stats & calibration config
+│   │   ├── staff/                       # Staff roster, provisioning, presence & lifecycle
 │   │   ├── supervisor/                  # Supervisor approve, flag & reassign routes
-│   │   └── tasks/                       # Task CRUD, acknowledge, complete, cleanup
-│   ├── portal-admin/                    # Staff login, registration, password reset
-│   ├── report/[deviceId]/               # Public mobile stall QR issue report page
+│   │   └── tasks/                       # Task CRUD, auto-assign, mobile lifecycle & FCM tokens
+│   ├── portal-admin/                    # Admin login, disabled registration notice, password reset
+│   ├── report/[deviceId]/               # Public mobile stall QR issue report page (?demo=1 in dev)
 │   ├── globals.css                      # Tailwind styling & custom scrollbars
-│   ├── layout.tsx                       # Root HTML shell & auth provider wrapper
+│   ├── layout.tsx                       # Root HTML shell & auth/theme provider wrappers
 │   └── page.tsx                         # Public institutional landing page
 ├── components/                          # Reusable UI components
-│   ├── configuration/                   # QR generation and public reporting controls
+│   ├── analytics/
+│   │   ├── SystemReliabilityCard.tsx    # PHT minute-level active-hardware SLA chart & log
+│   │   └── UvCycleAnalyticsCard.tsx     # Multi-period PHT UV drill-down & Relative Effectivity
+│   ├── configuration/
 │   │   ├── CampusBatchQrModal.tsx       # Print-ready QR sheet generator for 96 stalls
 │   │   └── PublicReportingControls.tsx  # Device QR preview and enable/disable toggle
-│   └── dashboard/                       # Specialized operations UI components
-│       ├── ActivityFeed.tsx             # Live stream of telemetry & task events
-│       ├── ControlPanel.tsx             # Actuator buttons with safety modals
-│       ├── DashboardToast.tsx           # Non-blocking accessible toast alerts
-│       ├── MaintenanceTaskPanel.tsx     # Dispatch form & live task status feed
-│       ├── RestroomMaintenanceNotes.tsx # Restroom notes history modal
-│       ├── StatCards.tsx                # Metric KPI cards (Flushes, Water, UV)
-│       └── ToiletUnitSelect.tsx         # Modern searchable floor-grouped combobox
+│   ├── dashboard/
+│   │   ├── ActiveTasksSummary.tsx       # Active custodial work orders summary widget
+│   │   ├── ActivityFeed.tsx             # Live stream of telemetry & task events
+│   │   ├── ControlPanel.tsx             # Actuator buttons with Poka-Yoke safety modals
+│   │   ├── DashboardToast.tsx           # Non-blocking accessible toast alerts
+│   │   ├── MaintenanceTaskPanel.tsx     # Dispatch form & live task status feed
+│   │   ├── RestroomMaintenanceNotes.tsx # Restroom notes history modal
+│   │   ├── StatCards.tsx                # Live hardware cards (Mode, Distance, Flow, Link)
+│   │   └── ToiletUnitSelect.tsx         # Searchable floor-grouped restroom combobox
+│   ├── reports/
+│   │   └── UvCycleReportCanvas.tsx      # Interactive UV lab report preview & log canvas
+│   └── SocialShare.tsx                  # Institutional sharing metadata helper
+├── contexts/                            # React context providers
+│   ├── AuthContext.tsx                  # Firebase Auth session & custom claim state
+│   └── ThemeContext.tsx                 # Light / Dark theme state provider
+├── docs/                                # User manuals, checklists & engineering specs
+│   ├── web-app-user-manual.{md,pdf}     # Administrator Web Portal User Manual (v1.61.0)
+│   ├── mobile-app-user-manual.{md,pdf}  # Klir Mobile User Manual (SF-MAN-MOB-002, v1.24.4)
+│   ├── system-flow-overview.{md,pdf}    # Plain-language system architecture & flow overview
+│   ├── automation-deployment-checklist.md
+│   ├── public-issue-reporting-deployment.md
+│   └── superpowers/                     # Design specs and implementation plans
+├── e2e/                                 # Playwright E2E browser tests (21 tests across 2 specs)
+│   ├── auth.spec.ts                     # Authentication & RBAC gate specs (8 tests)
+│   └── dashboard.spec.ts                # Operations dashboard workflow specs (13 tests)
 ├── hooks/                               # Custom React hooks
+│   ├── useActivityFeed.ts               # Chronological telemetry & task feed hook
 │   ├── useAlerts.ts                     # Real-time alarm subscription
-│   ├── useAnalytics.ts                  # Metric aggregation & date filtering hook
+│   ├── useAnalytics.ts                  # PHT analytics, SLA & predictive forecast hook
 │   ├── useAuth.ts                       # Firebase user state & role resolution
 │   ├── useDeviceStatus.ts               # Real-time ESP32 link monitor
 │   ├── useMaintenancePersonnel.ts       # Technician roster state hook
-│   └── useTasks.ts                      # Live Firestore task snapshot subscription
+│   ├── usePresentationMode.ts           # Presentation/demo session helper
+│   ├── useProfile.ts                    # User profile & alert preferences hook
+│   ├── useSensorData.ts                 # Live sensor telemetry with hidden-tab pause
+│   ├── useSystemState.ts                # Derived hardware state with 15s freshness expiry
+│   ├── useTasks.ts                      # Live task subscription hook
+│   └── useUvCycleAnalytics.ts           # Multi-period UV drill-down & 5s delta polling
 ├── lib/                                 # Server & client utility libraries
-│   ├── admin-navigation.ts              # Dynamic sidebar item builder by role
+│   ├── admin-navigation.ts              # Dynamic sidebar navigation builder by role
 │   ├── alert-engine.ts                  # Alert generation and threshold verification
-│   ├── api-client.ts                    # Type-safe authenticated fetch wrapper
-│   ├── auth-helpers.ts                  # Server-side token & RBAC verification
+│   ├── api-client.ts                    # Authenticated fetch wrapper (8s GET cache, 401 retry)
+│   ├── auth-helpers.ts                  # Server token/RBAC verification & 5m profile cache
 │   ├── automation-rule-config.ts        # Automation rule triggers and schemas
+│   ├── cors.ts                          # Dynamic deployment CORS origin allowlist
+│   ├── date-utils.ts                    # PHT & ISO date range validation (max 366 days)
+│   ├── device-connection.ts             # Cached hardware connectivity status resolver
+│   ├── device-constants.ts              # Freshness (15s), flow threshold (0.05) & 90s heartbeat window
+│   ├── error-utils.ts                   # Standardized API error serialization helpers
 │   ├── fcm.ts                           # Firebase Cloud Messaging push alerts
+│   ├── firebase-admin-config.ts         # Server Firebase Admin env & bucket resolver
 │   ├── firebase-admin.ts                # Server Firebase Admin SDK singleton
 │   ├── firebase.ts                      # Client Firebase SDK initialization
-│   ├── pdf-report.tsx                   # Client-side compiled compliance PDF report
-│   ├── public-issue-reports.ts          # Public report moderation and deduplication
+│   ├── firestore-writers.ts             # Hardened telemetry & atomic PHT rollup writers
+│   ├── generate-og-png.ts               # OpenGraph banner PNG generator
+│   ├── hardware-counters.ts             # Maintenance hardware counter manager
+│   ├── issue-report-moderation.ts       # Issue report triage & work order conversion
+│   ├── local-runtime-cache.ts           # 60s Firestore quota circuit breaker, TTL & roster cache
+│   ├── maintenance-note-{service,types}.ts # Custodial note persistence & domain types
+│   ├── mqtt-client.ts & mqtt-publish.ts # Web-side HiveMQ MQTT publisher & client helpers
+│   ├── password-reset-email.ts          # Password reset delivery & link builder
+│   ├── password-validator.ts            # Password strength & HIBP breach screening
+│   ├── pdf-report.tsx                   # Server-side native PDF 1.4 compliance report generator
+│   ├── predictive-maintenance.ts        # Sensor-backed RUL, drift detection & OLS 7d forecast
+│   ├── public-issue-report-runtime.ts   # Server GCS evidence upload & admin notification hooks
+│   ├── public-issue-reports.ts          # Public intake validation, HMAC fingerprinting & dedupe
 │   ├── public-report-qr.ts              # QR code URL and filename generators
 │   ├── rate-limit.ts                    # In-memory IP and user rate limiter
 │   ├── restrooms.ts                     # Master directory of 22 rooms & 96 stalls
-│   └── schemas.ts                       # Zod validation schemas for all requests
-├── mqtt-listener/                       # Standalone 24/7 background listener service
+│   ├── schemas.ts                       # Zod validation schemas for API payloads
+│   ├── sensor-freshness.ts              # Timestamp freshness check expiring transient flow/UV events
+│   ├── site-url.ts & social-share.ts    # Canonical site URL & sharing metadata helpers
+│   ├── staff-workload.ts                # Active technician workload evaluator
+│   ├── task-assignment.ts               # Lowest-workload alphabetical technician selector
+│   ├── task-{lifecycle,service,status,types}.ts # Work order state machine & domain services
+│   ├── uv-cycle-analytics.ts            # PHT UV period/range aggregation & Relative Effectivity
+│   ├── uv-lab-pdf.ts                    # ISO/IEC 17025 native vector PDF 1.4 UV lab report engine
+│   └── viewed-alerts.ts                 # Client viewed-alert tracking state
+├── mqtt-listener/                       # Standalone 24/7 Railway ingestion service
 │   ├── src/
-│   │   ├── alert-engine.ts              # Evaluates rules and triggers alarms
+│   │   ├── alert-engine.ts              # Evaluates rules, finite-number guards & 60s watchdog
+│   │   ├── automation-engine.ts         # 4-trigger rule evaluator with persisted recovery state
+│   │   ├── automation-policy.ts         # Automation cooldown, threshold & deduplication policy
 │   │   ├── fcm.ts                       # Firebase Cloud Messaging push alerts
-│   │   ├── firestore-writers.ts         # Writes sensor batches to Firestore
+│   │   ├── firebase-admin.ts            # Listener Firebase Admin SDK bootstrap
+│   │   ├── firestore-writers.ts         # Throttled telemetry writers & PHT UV rollups
 │   │   ├── hardware-counters.ts         # Maintenance hardware counter manager
-│   │   ├── index.ts                     # Process bootstrap & graceful shutdown
-│   │   └── mqtt-client.ts               # MQTT connection singleton & router
+│   │   ├── index.ts                     # Process bootstrap, workers & graceful shutdown
+│   │   ├── local-runtime-cache.ts       # Local disk mirroring & quota circuit helper
+│   │   ├── mqtt-client.ts               # HiveMQ TLS singleton, retained-packet guard & burst router
+│   │   ├── reconcile-automation-state.ts # CLI entry point for automation state reconciliation
+│   │   ├── reconciliation.ts            # Stale automation guard & counter reconciliation logic
+│   │   ├── startup-config.ts            # Fail-fast env & placeholder validator
+│   │   ├── task-service.ts & task-types.ts # Active-technician dispatch & task definitions
+│   │   ├── unassigned-task-sweeper.ts   # Periodic transactional unassigned task retry sweeper
+│   │   ├── uptime-tracker.ts            # 1-min PHT SLA aggregator writing deviceUptimeDaily
+│   │   └── *.test.ts                    # 10 colocated Jest suites (74/74 tests passing)
 │   ├── package.json
 │   └── tsconfig.json
-├── scripts/                             # Automation & release engineering scripts
-│   ├── dev-all.js                       # Concurrently boot Next.js web and MQTT listener
-│   └── release.js                       # Automated SemVer release and changelog engine
+├── public/                              # Static brand icons, manifest & OpenGraph banners
+├── scripts/                             # Provisioning, dev orchestration & release scripts
+│   ├── create-maintenance-accounts.mjs  # Provision field staff + sync Auth custom claims
+│   ├── dev-all.cmd & dev-all.js         # Concurrently boot Next.js web and MQTT listener
+│   ├── release.js                       # Automated Conventional Commits SemVer release engine
+│   ├── set-admin.mjs                    # Quota-resilient admin role & custom claim sync CLI
+│   └── set-password.mjs                 # Administrative credential reset CLI
 ├── types/                               # TypeScript domain type definitions
+├── middleware.ts                        # Security headers (CSP, X-Frame-Options, nosniff)
+├── firestore.rules                      # RBAC, isUserActive(), auditLogs & private intake rules
+├── storage.rules                        # GCS isolation (issue-report-evidence deny, task regex)
+├── firestore.indexes.json               # Composite Firestore index definitions
+├── firebase.json                        # Firebase rules & emulator configuration
+├── vercel.json                          # Daily Vercel Cron configuration (0 0 * * *)
+├── railway.json                         # Railway RAILPACK build/start & restart policy
+├── eslint.config.mjs                    # ESLint 9 config (@/ alias & unused-imports rules)
+├── jest.config.js                       # Web Jest test & coverage configuration
+├── playwright.config.ts                 # Playwright E2E configuration
 ├── tailwind.config.ts                   # SDCA palette & DaisyUI theme configuration
 ├── tsconfig.json                        # TypeScript compiler options
+├── AGENTS.md & GEMINI.md                # AI engineering & workspace security guidelines
 └── package.json                         # Project dependencies and script runner
 ```
 
