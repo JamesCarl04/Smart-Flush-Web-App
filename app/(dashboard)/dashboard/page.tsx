@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { AlertOctagon } from 'lucide-react';
 import { useAlerts } from '@/hooks/useAlerts';
 import { StatCards } from '@/components/dashboard/StatCards';
-import { DashboardUvGaugeCard } from '@/components/dashboard/DashboardUvGaugeCard';
 import { ActivityFeed } from '@/components/dashboard/ActivityFeed';
 import { ControlPanel } from '@/components/dashboard/ControlPanel';
 
@@ -55,10 +54,7 @@ export default function DashboardPage() {
       {/* ROW 1: Restroom Status Cards */}
       <StatCards />
 
-      {/* ROW 2: Live UV Cleaning Speedometer Card */}
-      <DashboardUvGaugeCard />
-
-      {/* ROW 3: Activity Feed and Control Panel */}
+      {/* ROW 2 & 3: Activity Feed and Control Panel */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
         {/* Left col on desktop */}
         <div className="lg:col-span-1">
