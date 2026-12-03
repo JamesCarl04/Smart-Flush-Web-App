@@ -164,10 +164,10 @@ service cloud.firestore {
       }
     }
 
-    // Read-only live UV sanitization stream for authenticated admins/supervisors.
+    // Read-only live UV sanitization stream for authenticated admins only.
     // All writes come exclusively from the server/MQTT listener via Admin SDK.
     match /uvCycles/{cycleId} {
-      allow read: if isSupervisor();
+      allow read: if isAdmin();
       allow write: if false;
     }
 
