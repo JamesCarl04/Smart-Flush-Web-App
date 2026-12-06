@@ -3,6 +3,12 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 
 export type UvGaugeStatus = 'completed' | 'average' | 'interrupted' | 'idle';
+export type UvGaugePhase =
+  | 'static'
+  | 'standby'
+  | 'sweeping'
+  | 'holding'
+  | 'returning';
 
 export interface UvSpeedometerGaugeProps {
   /** Measured UV light duration in seconds (null when no runs recorded yet). */
@@ -11,11 +17,23 @@ export interface UvSpeedometerGaugeProps {
   targetSeconds?: number;
   /** Outcome / mode controlling Ookla's cyan-mint, purple-magenta, or amber-rose arc. */
   status: UvGaugeStatus;
-  /** Short plain-English unit/outcome text under the number, e.g. "Full Cleaning" or "Average Run". */
+  /** Short plain-English unit/outcome text under the number, e.g. "Uninterrupted" or "Average UV Run". */
   statusLabel?: string;
   /** Optional subtle caption below status, e.g. "Last run at 6:59:10 PM". */
   sublabel?: string;
-  /** Incremented whenever a brand-new live cycle lands to trigger a smooth 0 -> value sweep. */
+  /** When true (Live Today), rests at 0.0 in standby and runs 0 -> duration -> hold -> 0 on each new cycle. */
+  autoReturnToZero?: boolean;
+  /** Label shown while resting at 0.0 in standby (default: "Standby · Ready"). */
+  standbyLabel?: string;
+  /** Persistent last-run caption shown below standby label, e.g. "Last run: 5.0s Uninterrupted · 9:21:43 AM". */
+  standbySublabel?: string;
+  /** Max duration in ms to climb from 0 to targetSeconds (proportional for shorter runs; default 3000ms). */
+  rampUpDurationMs?: number;
+  /** Duration in ms to hold at the verified peak before unwinding back to 0 (default 3000ms). */
+  resultHoldDurationMs?: number;
+  /** Duration in ms to glide smoothly back from peak to 0.0 (default 1200ms). */
+  returnDurationMs?: number;
+  /** Incremented whenever a brand-new live cycle lands to trigger a smooth 0 -> value ( -> 0 ) cycle. */
   sweepNonce?: number;
   /** Highlights the dial when a live cycle just finished. */
   justArrived?: boolean;
@@ -29,7 +47,19 @@ export interface UvSpeedometerGaugeProps {
 // Authentic Ookla ~268° open-bottom horseshoe arc (7:30 o'clock -> 4:30 o'clock)
 const START_ANGLE_DEG = 136;
 const SWEEP_SPAN_DEG = 268;
-const SWEEP_DURATION_MS = 950;
+const STATIC_SWEEP_DURATION_MS = 950;
+const DEFAULT_RAMP_UP_MS = 3_000;
+const MIN_RAMP_UP_MS = 1_200;
+const DEFAULT_RESULT_HOLD_MS = 3_000;
+const DEFAULT_RETURN_ZERO_MS = 1_200;
+
+interface CycleAnimationState {
+  nonce: number;
+  autoReturn: boolean;
+  targetVal: number;
+  phase: 'sweeping' | 'holding' | 'returning' | 'done';
+  value: number;
+}
 
 function polarToCartesian(
   cx: number,
@@ -75,12 +105,34 @@ function easeOutCubic(t: number): number {
   return 1 - Math.pow(1 - t, 3);
 }
 
+function easeInOutCubic(t: number): number {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
+function resolveProportionalRampMs(
+  targetVal: number,
+  targetSeconds: number,
+  rampUpDurationMs: number,
+): number {
+  const safeMax = Math.max(100, rampUpDurationMs);
+  const safeMin = Math.min(MIN_RAMP_UP_MS, safeMax);
+  const safeTarget = Math.max(1, targetSeconds);
+  const scaled = (targetVal / safeTarget) * safeMax;
+  return Math.round(Math.min(safeMax, Math.max(safeMin, scaled)));
+}
+
 export function UvSpeedometerGauge({
   durationSeconds,
   targetSeconds = 5,
   status,
   statusLabel,
   sublabel,
+  autoReturnToZero = false,
+  standbyLabel,
+  standbySublabel,
+  rampUpDurationMs = DEFAULT_RAMP_UP_MS,
+  resultHoldDurationMs = DEFAULT_RESULT_HOLD_MS,
+  returnDurationMs = DEFAULT_RETURN_ZERO_MS,
   sweepNonce = 0,
   justArrived = false,
   justArrivedLabel,
@@ -95,60 +147,212 @@ export function UvSpeedometerGauge({
       ? durationSeconds
       : null;
 
-  const [sweepOverride, setSweepOverride] = useState<{
-    nonce: number;
-    value: number;
-  } | null>(null);
+  const [cycleAnim, setCycleAnim] = useState<CycleAnimationState | null>(null);
   const lastSweepNonceRef = useRef(sweepNonce);
 
   useEffect(() => {
     const targetVal = numericValue ?? 0;
-    const shouldAnimateFromZero =
-      sweepNonce > lastSweepNonceRef.current && targetVal > 0;
+    const hasNewCycle =
+      sweepNonce > lastSweepNonceRef.current && numericValue !== null;
     lastSweepNonceRef.current = sweepNonce;
 
-    const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (
-      !shouldAnimateFromZero ||
-      prefersReducedMotion ||
-      typeof window === 'undefined' ||
-      typeof window.requestAnimationFrame !== 'function'
-    ) {
+    if (!hasNewCycle || typeof window === 'undefined') {
       return;
     }
 
-    let rafId = 0;
-    const startedAt = performance.now();
     const activeNonce = sweepNonce;
+    const prefersReducedMotion =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const canAnimateFrames =
+      !prefersReducedMotion &&
+      typeof window.requestAnimationFrame === 'function';
 
-    const step = (now: number) => {
-      const elapsed = now - startedAt;
-      const progress = Math.min(1, elapsed / SWEEP_DURATION_MS);
-      const eased = easeOutCubic(progress);
-      if (progress < 1) {
-        setSweepOverride({ nonce: activeNonce, value: targetVal * eased });
-        rafId = window.requestAnimationFrame(step);
-      } else {
-        setSweepOverride(null);
-      }
-    };
+    let cancelled = false;
+    let finished = false;
+    let rafId = 0;
+    let initTimerId: number | null = null;
+    let holdTimerId: number | null = null;
 
-    rafId = window.requestAnimationFrame(step);
-    return () => {
+    const clearScheduledWork = () => {
+      cancelled = true;
       if (rafId) {
         window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      if (initTimerId !== null) {
+        window.clearTimeout(initTimerId);
+        initTimerId = null;
+      }
+      if (holdTimerId !== null) {
+        window.clearTimeout(holdTimerId);
+        holdTimerId = null;
+      }
+      if (!finished) {
+        setCycleAnim((prev) =>
+          prev && prev.nonce === activeNonce
+            ? {
+                ...prev,
+                phase: 'done',
+                value: autoReturnToZero ? 0 : targetVal,
+              }
+            : prev,
+        );
       }
     };
-  }, [numericValue, sweepNonce]);
 
-  const animatedValue =
-    sweepOverride !== null && sweepOverride.nonce === sweepNonce
-      ? sweepOverride.value
+    const startReturnToZero = () => {
+      if (cancelled) return;
+      const safeReturnMs = Math.max(100, returnDurationMs);
+
+      if (!canAnimateFrames || targetVal <= 0) {
+        finished = true;
+        setCycleAnim({
+          nonce: activeNonce,
+          autoReturn: autoReturnToZero,
+          targetVal,
+          phase: 'done',
+          value: 0,
+        });
+        return;
+      }
+
+      const returnStartedAt = performance.now();
+      const stepReturn = (now: number) => {
+        if (cancelled) return;
+        const elapsed = now - returnStartedAt;
+        const progress = Math.min(1, elapsed / safeReturnMs);
+        const eased = easeInOutCubic(progress);
+        if (progress < 1) {
+          setCycleAnim({
+            nonce: activeNonce,
+            autoReturn: autoReturnToZero,
+            targetVal,
+            phase: 'returning',
+            value: Math.max(0, targetVal * (1 - eased)),
+          });
+          rafId = window.requestAnimationFrame(stepReturn);
+        } else {
+          finished = true;
+          setCycleAnim({
+            nonce: activeNonce,
+            autoReturn: autoReturnToZero,
+            targetVal,
+            phase: 'done',
+            value: 0,
+          });
+        }
+      };
+
+      setCycleAnim({
+        nonce: activeNonce,
+        autoReturn: autoReturnToZero,
+        targetVal,
+        phase: 'returning',
+        value: targetVal,
+      });
+      rafId = window.requestAnimationFrame(stepReturn);
+    };
+
+    const enterHoldPhase = () => {
+      if (cancelled) return;
+      if (!autoReturnToZero) {
+        finished = true;
+        setCycleAnim({
+          nonce: activeNonce,
+          autoReturn: false,
+          targetVal,
+          phase: 'done',
+          value: targetVal,
+        });
+        return;
+      }
+
+      setCycleAnim({
+        nonce: activeNonce,
+        autoReturn: true,
+        targetVal,
+        phase: 'holding',
+        value: targetVal,
+      });
+      holdTimerId = window.setTimeout(
+        startReturnToZero,
+        Math.max(0, resultHoldDurationMs),
+      );
+    };
+
+    if (!canAnimateFrames || targetVal <= 0) {
+      if (!autoReturnToZero) {
+        return;
+      }
+      initTimerId = window.setTimeout(() => {
+        initTimerId = null;
+        enterHoldPhase();
+      }, 0);
+      return clearScheduledWork;
+    }
+
+    const activeRampMs = autoReturnToZero
+      ? resolveProportionalRampMs(targetVal, targetSeconds, rampUpDurationMs)
+      : STATIC_SWEEP_DURATION_MS;
+    const sweepStartedAt = performance.now();
+
+    const stepSweep = (now: number) => {
+      if (cancelled) return;
+      const elapsed = now - sweepStartedAt;
+      const progress = Math.min(1, elapsed / activeRampMs);
+      const eased = easeOutCubic(progress);
+      if (progress < 1) {
+        setCycleAnim({
+          nonce: activeNonce,
+          autoReturn: autoReturnToZero,
+          targetVal,
+          phase: 'sweeping',
+          value: targetVal * eased,
+        });
+        rafId = window.requestAnimationFrame(stepSweep);
+      } else {
+        enterHoldPhase();
+      }
+    };
+
+    rafId = window.requestAnimationFrame(stepSweep);
+    return clearScheduledWork;
+  }, [
+    autoReturnToZero,
+    numericValue,
+    rampUpDurationMs,
+    resultHoldDurationMs,
+    returnDurationMs,
+    sweepNonce,
+    targetSeconds,
+  ]);
+
+  const activeAnim =
+    cycleAnim !== null &&
+    cycleAnim.nonce === sweepNonce &&
+    cycleAnim.autoReturn === autoReturnToZero &&
+    cycleAnim.targetVal === (numericValue ?? 0)
+      ? cycleAnim
+      : null;
+
+  const phase: UvGaugePhase = autoReturnToZero
+    ? activeAnim && activeAnim.phase !== 'done'
+      ? activeAnim.phase
+      : 'standby'
+    : activeAnim && activeAnim.phase === 'sweeping'
+      ? 'sweeping'
+      : 'static';
+
+  const isStandby = phase === 'standby';
+
+  const animatedValue = isStandby
+    ? 0
+    : activeAnim && activeAnim.phase !== 'done'
+      ? activeAnim.value
       : (numericValue ?? 0);
+
+  const effectiveStatus: UvGaugeStatus = isStandby ? 'idle' : status;
 
   const scaleMax = useMemo(
     () => resolveScaleMax(numericValue, targetSeconds),
@@ -178,7 +382,7 @@ export function UvSpeedometerGauge({
   );
 
   const activePath =
-    numericValue !== null && ratio > 0.002
+    !isStandby && numericValue !== null && ratio > 0.002
       ? describeArcPath(cx, cy, radius, START_ANGLE_DEG, activeAngle)
       : null;
 
@@ -250,12 +454,12 @@ export function UvSpeedometerGauge({
     activeAngle,
   );
   const trailPath =
-    numericValue !== null && trailSpan > 2
+    !isStandby && numericValue !== null && trailSpan > 2
       ? `M ${cx} ${cy} L ${trailOuterStart.x.toFixed(2)} ${trailOuterStart.y.toFixed(2)} A ${radius - strokeWidth / 2 - 2} ${radius - strokeWidth / 2 - 2} 0 0 1 ${trailOuterEnd.x.toFixed(2)} ${trailOuterEnd.y.toFixed(2)} Z`
       : null;
 
   const statusMeta =
-    status === 'completed'
+    effectiveStatus === 'completed'
       ? {
           defaultLabel: 'Uninterrupted',
           dotBg: 'bg-sky-500 dark:bg-[#00D4FF]',
@@ -263,7 +467,7 @@ export function UvSpeedometerGauge({
           themeVars:
             '[--ookla-arc-start:#0284c7] [--ookla-arc-mid:#00b4d8] [--ookla-arc-end:#10b981] dark:[--ookla-arc-start:#00d4ff] dark:[--ookla-arc-mid:#1fe0ff] dark:[--ookla-arc-end:#3ee6a0] [--ookla-needle:#0f172a] dark:[--ookla-needle:#ffffff] [--ookla-trail:#06b6d4] dark:[--ookla-trail:#00d4ff]',
         }
-      : status === 'average'
+      : effectiveStatus === 'average'
         ? {
             defaultLabel: 'Average UV Run',
             dotBg: 'bg-violet-600 dark:bg-[#A864FF]',
@@ -271,7 +475,7 @@ export function UvSpeedometerGauge({
             themeVars:
               '[--ookla-arc-start:#6d28d9] [--ookla-arc-mid:#9333ea] [--ookla-arc-end:#c026d3] dark:[--ookla-arc-start:#7b3fe4] dark:[--ookla-arc-mid:#a864ff] dark:[--ookla-arc-end:#d66efb] [--ookla-needle:#0f172a] dark:[--ookla-needle:#ffffff] [--ookla-trail:#9333ea] dark:[--ookla-trail:#bf71ff]',
           }
-        : status === 'interrupted'
+        : effectiveStatus === 'interrupted'
           ? {
               defaultLabel: 'Interrupted',
               dotBg: 'bg-amber-500 dark:bg-[#FFD233]',
@@ -287,36 +491,59 @@ export function UvSpeedometerGauge({
                 '[--ookla-arc-start:#94a3b8] [--ookla-arc-mid:#94a3b8] [--ookla-arc-end:#64748b] dark:[--ookla-arc-start:#3b3e5c] dark:[--ookla-arc-mid:#4b4f73] dark:[--ookla-arc-end:#64688f] [--ookla-needle:#64748b] dark:[--ookla-needle:#9193a8] [--ookla-trail:#94a3b8] dark:[--ookla-trail:#4b4f73]',
             };
 
-  const resolvedStatusLabel = statusLabel ?? statusMeta.defaultLabel;
+  const resolvedStatusLabel = isStandby
+    ? (standbyLabel ??
+      (numericValue !== null ? 'Standby · Ready' : 'Waiting for Next Flush'))
+    : (statusLabel ?? statusMeta.defaultLabel);
+  const resolvedSublabel = isStandby ? (standbySublabel ?? sublabel) : sublabel;
   const formattedSeconds =
-    numericValue !== null ? clampedValue.toFixed(1) : '0.0';
+    !isStandby && numericValue !== null ? clampedValue.toFixed(1) : '0.0';
 
-  const ariaSummary =
-    numericValue !== null
+  const showArrivalBadge =
+    justArrived &&
+    (!autoReturnToZero || phase === 'sweeping' || phase === 'holding');
+
+  const arrivalPillClasses =
+    effectiveStatus === 'interrupted'
+      ? 'bg-amber-500/15 text-amber-700 dark:bg-[#FFD233]/15 dark:text-[#FFD233]'
+      : 'bg-sky-500/10 text-sky-700 dark:bg-[#00D4FF]/15 dark:text-[#3EE6A0]';
+  const arrivalDotClasses =
+    effectiveStatus === 'interrupted'
+      ? 'bg-amber-600 dark:bg-[#FFD233]'
+      : 'bg-sky-600 dark:bg-[#3EE6A0]';
+
+  const ariaSummary = isStandby
+    ? numericValue !== null
+      ? `UV Light Meter: ${resolvedStatusLabel} at 0.0 seconds.${resolvedSublabel ? ` ${resolvedSublabel}` : ''}`
+      : `UV Light Meter: ${resolvedStatusLabel}`
+    : numericValue !== null
       ? `UV Light Time: ${numericValue.toFixed(1)} seconds out of ${targetSeconds} second target, ${resolvedStatusLabel}`
       : 'UV Light Time: Waiting for next flush';
 
   return (
     <div
       data-testid="uv-speedometer-gauge"
-      data-status={status}
+      data-status={effectiveStatus}
+      data-phase={phase}
       role="img"
       aria-label={ariaSummary}
       className={`relative flex flex-col items-center justify-center ${statusMeta.themeVars} ${className}`}
     >
-      {/* Optional Live Arrival Pill */}
-      {justArrived && (
-        <div className="mb-1 flex justify-center">
-          <span
-            data-testid="uv-just-arrived-badge"
-            className="inline-flex items-center gap-1.5 rounded-full bg-sky-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-sky-700 dark:bg-[#00D4FF]/15 dark:text-[#3EE6A0]"
-          >
+      {/* Optional Live Arrival Pill (reserve vertical space in auto-return mode so dial never jumps) */}
+      {(showArrivalBadge || autoReturnToZero) && (
+        <div className="mb-1 flex min-h-[22px] items-center justify-center">
+          {showArrivalBadge && (
             <span
-              className="h-1.5 w-1.5 rounded-full bg-sky-600 dark:bg-[#3EE6A0]"
-              aria-hidden="true"
-            />
-            {justArrivedLabel || 'Just finished'}
-          </span>
+              data-testid="uv-just-arrived-badge"
+              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${arrivalPillClasses}`}
+            >
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${arrivalDotClasses}`}
+                aria-hidden="true"
+              />
+              {justArrivedLabel || 'Just finished'}
+            </span>
+          )}
         </div>
       )}
 
@@ -432,7 +659,9 @@ export function UvSpeedometerGauge({
               stop.angle,
             );
             const reached =
-              numericValue !== null && clampedValue + 0.05 >= stop.value;
+              !isStandby &&
+              numericValue !== null &&
+              clampedValue + 0.05 >= stop.value;
 
             return (
               <text
@@ -495,9 +724,16 @@ export function UvSpeedometerGauge({
         >
           {resolvedStatusLabel}
         </span>
-        {sublabel && (
-          <p className="mt-0.5 text-[11px] text-slate-500 dark:text-[#8A8D9E]">
-            {sublabel}
+        {resolvedSublabel && (
+          <p
+            data-testid="uv-gauge-sublabel"
+            className={`mt-0.5 text-[11px] ${
+              isStandby && status === 'interrupted'
+                ? 'font-medium text-amber-700 dark:text-amber-300'
+                : 'text-slate-500 dark:text-[#8A8D9E]'
+            }`}
+          >
+            {resolvedSublabel}
           </p>
         )}
       </div>

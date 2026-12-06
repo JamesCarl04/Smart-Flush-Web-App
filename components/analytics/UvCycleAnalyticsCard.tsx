@@ -516,8 +516,22 @@ export function UvCycleAnalyticsCard({
 
   const justArrivedLabel =
     isLatestJustArrived && latestCycle
-      ? `Just finished · ${latestCycle.duration.toFixed(1)}s`
+      ? latestCycle.completed
+        ? `Just finished · ${latestCycle.duration.toFixed(1)}s`
+        : `Interrupted · ${latestCycle.duration.toFixed(1)}s`
       : undefined;
+
+  const standbyLabel = latestCycle
+    ? 'Standby · Ready'
+    : 'Waiting for Next Flush';
+
+  const standbySublabel = latestCycle
+    ? `Last run: ${latestCycle.duration.toFixed(1)}s ${
+        latestCycle.completed
+          ? 'Uninterrupted'
+          : `Interrupted${latestCycle.reason ? ` (${formatPlainReason(latestCycle.reason)})` : ''}`
+      } · ${formatFriendlyClock(latestCycle.phtTime)}`
+    : 'Target: 5 seconds per flush';
 
   const bottomAccentClass =
     gaugeStatus === 'average'
@@ -773,6 +787,9 @@ export function UvCycleAnalyticsCard({
               status={gaugeStatus}
               statusLabel={gaugeStatusLabel}
               sublabel={gaugeSublabel}
+              autoReturnToZero={isLiveToday}
+              standbyLabel={standbyLabel}
+              standbySublabel={standbySublabel}
               sweepNonce={liveSweepNonce}
               justArrived={isLatestJustArrived}
               justArrivedLabel={justArrivedLabel}

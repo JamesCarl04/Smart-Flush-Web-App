@@ -161,9 +161,17 @@ describe('UvCycleAnalyticsCard (Authentic Ookla Layout)', () => {
 
     expect(screen.getByText('UV Cleaning Activity')).toBeInTheDocument();
     expect(screen.getByTestId('uv-speedometer-gauge')).toBeInTheDocument();
-    expect(screen.getByTestId('uv-gauge-value')).toHaveTextContent('5.0');
+    // On Today view (idle between flushes), the speedometer rests at 0.0 Standby with persistent Last run summary
+    expect(screen.getByTestId('uv-speedometer-gauge')).toHaveAttribute(
+      'data-phase',
+      'standby',
+    );
+    expect(screen.getByTestId('uv-gauge-value')).toHaveTextContent('0.0');
     expect(screen.getByTestId('uv-gauge-status')).toHaveTextContent(
-      'Uninterrupted',
+      'Standby · Ready',
+    );
+    expect(screen.getByTestId('uv-gauge-sublabel')).toHaveTextContent(
+      'Last run: 5.0s Uninterrupted · 6:59:10 PM',
     );
     expect(screen.queryByTestId('uv-live-mode-badge')).not.toBeInTheDocument();
 
@@ -226,5 +234,42 @@ describe('UvCycleAnalyticsCard (Authentic Ookla Layout)', () => {
         expect.anything(),
       );
     });
+  });
+
+  it('keeps the gauge static (non-standby) on past Day dates and on Week/Month/Year average views', async () => {
+    render(<UvCycleAnalyticsCard />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('uv-speedometer-gauge')).toHaveAttribute(
+        'data-phase',
+        'standby',
+      );
+    });
+
+    // Navigate to Previous day -> historical static readout (5.0 Uninterrupted)
+    fireEvent.click(screen.getByRole('button', { name: 'Previous day' }));
+    await waitFor(() => {
+      expect(screen.getByTestId('uv-speedometer-gauge')).toHaveAttribute(
+        'data-phase',
+        'static',
+      );
+    });
+    expect(screen.getByTestId('uv-gauge-value')).toHaveTextContent('5.0');
+    expect(screen.getByTestId('uv-gauge-status')).toHaveTextContent(
+      'Uninterrupted',
+    );
+
+    // Switch to Week -> static Average UV Run
+    fireEvent.click(screen.getByRole('button', { name: 'Week' }));
+    await waitFor(() => {
+      expect(screen.getByTestId('uv-gauge-status')).toHaveTextContent(
+        'Average UV Run',
+      );
+    });
+    expect(screen.getByTestId('uv-speedometer-gauge')).toHaveAttribute(
+      'data-phase',
+      'static',
+    );
+    expect(screen.getByTestId('uv-gauge-value')).toHaveTextContent('5.0');
   });
 });

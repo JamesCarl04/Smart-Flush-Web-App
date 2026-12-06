@@ -30,7 +30,7 @@ import {
 
 const LIVE_TODAY_POLL_MS = 5_000;
 const BACKGROUND_PERIOD_POLL_MS = 30_000;
-const JUST_ARRIVED_HIGHLIGHT_MS = 6_000;
+const JUST_ARRIVED_HIGHLIGHT_MS = 8_000;
 const LIVE_SNAPSHOT_LIMIT = 200;
 
 export type UvLiveConnectionMode = 'instant' | 'polling' | 'history';
